@@ -8,6 +8,7 @@
 - 发布状态：**HTTPS 已就绪，可上传体验版；正式发布仍缺微信合法域名、隐私指引、教育类目确认和支付方案**
 - 服务器后端：`/usr/qgTest_miniProgram/weChat-edu-video/03-server`，PM2 `wechat-edu-api` 在线且已设置开机自启；HTTPS `https://www.qg1601.top/api/health` 正常
 - 服务器认证：`AUTH_MODE=wx`、`AUTO_APPROVE_TEACHER=false`、`MOCK_PAY=false`；管理员 openid 已配置
+- 网页版：`https://www.qg1601.top/` 已部署（访问码登录，见 `06-web-h5/README.md`）
 - 服务器测试数据：52 用户 / 18 课程 / 43 视频 / 11 班级 / 19 作业 / 42 提交
 - 数据库脚本：已在本机 MySQL 实际执行通过（`weChat_edu` 库、27 张表、12 个年级、10 个学科，SQL 保持 MySQL 5.5 兼容）
 - SQL 发版包：`05-工具集/02-SQL发版工具` 打包生成，产物在 `release/sql/*.zip`
@@ -125,11 +126,13 @@ weChat-edu-video/
 │     └─ utils/
 ├─ 04-web-upload/                  # ✅ 电脑上传页（已接入后端分片上传）
 ├─ 05-工具集/                      # ✅ 服务器升级 + 测试 + 发版
+├─ 06-web-h5/                      # ✅ 网页版（https://www.qg1601.top/）
 │  ├─ 00-服务器一键升级.bat        # 数据库/后端 可选升级
 │  ├─ 01-本地测试工具/             # 本地测试工具.bat
 │  ├─ 02-SQL发版工具/              # 01-打包SQL.bat / 02-升级服务器SQL.bat
 │  ├─ 03-后端部署工具/             # 01-上传后端.bat
 │  ├─ 04-安全与端口/               # 测试认证 / 3100 端口开关
+│  ├─ 05-H5网页部署/               # 上传 06-web-h5 到服务器
 │  └─ README.md
 └─ release/
    ├─ sql/                         # SQL 发版包
@@ -222,11 +225,13 @@ npm run dev
 | [10-动态配置说明](01-docs/10-动态配置说明.md) | **哪些配置可远程改、哪些必须发版、审核期间注意事项** |
 | [真实接口联调报告 2026-12-13](01-docs/01-测试报告-20261213/02-真实接口联调测试报告.html) | **真实 MySQL/API 联调、页面走查、通过依据、原始日志** |
 | [工具集说明](05-工具集/README.md) | **本地测试、SQL 发版、后端上传，中文入口与配置** |
+| [网页版 H5](06-web-h5/README.md) | **https://www.qg1601.top/ 网页版功能、访问码登录、部署与更新** |
 | [本地测试工具](05-工具集/01-本地测试工具/README.md) | **本地测试工具.bat、test-config.json、环境/数据库/后端/测试一键检查** |
 | [SQL 发版工具](05-工具集/02-SQL发版工具/README.md) | **SQL 打包、SSH 上传、自动备份、migration 标记、状态查询、回滚** |
 | [SQL 配置说明](05-工具集/02-SQL发版工具/配置说明.md) | **两个 JSON 逐字段说明、服务器 `/usr/qgTest_miniProgram` 目录、密码环境变量** |
 | [后端部署工具](05-工具集/03-后端部署工具/README.md) | **上传 03-server + 04-web-upload、生成 .env、npm install、PM2 启动、健康检查** |
 | [安全与端口工具](05-工具集/04-安全与端口/README.md) | **测试/安全认证切换、3100 测试端口启停、微信参数配置** |
+| [H5 网页部署工具](05-工具集/05-H5网页部署/README.md) | **上传 06-web-h5 到服务器、MD5 校验、HTTP 检查** |
 | [Demo 账号说明](03-server/sql/demo-accounts.md) | **demo 老师/学生 openid、班级邀请码、数据重建命令** |
 | [03-server/README.md](03-server/README.md) | **后端启动、环境变量、上传/媒体目录、接口分组、部署与未接能力** |
 | [03-server/sql/README.md](03-server/sql/README.md) | **SQL 执行顺序与文件说明** |

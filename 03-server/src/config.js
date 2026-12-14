@@ -38,6 +38,7 @@ module.exports = {
     uploadExpiresIn: process.env.JWT_UPLOAD_EXPIRES_IN || '30m'
   },
   authMode: (process.env.AUTH_MODE || 'mock').toLowerCase(),
+  webLoginKey: process.env.WEB_LOGIN_KEY || '',
   wx: {
     appId: process.env.WX_APPID || '',
     appSecret: process.env.WX_APP_SECRET || ''

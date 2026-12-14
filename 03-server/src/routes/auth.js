@@ -74,6 +74,25 @@ router.post('/dev-login', asyncHandler(async (req, res) => {
   ok(res, { token: signToken(user), ...payload })
 }))
 
+router.post('/web-login', asyncHandler(async (req, res) => {
+  if (!config.webLoginKey) throw forbidden('网页登录未开启')
+  const key = String(req.body.key || '').trim()
+  if (key !== config.webLoginKey) throw forbidden('网页访问码错误')
+  const openid = String(req.body.openid || '').trim()
+  let user
+  if (openid) {
+    user = await db.one('SELECT * FROM weChat_user WHERE openid = ? LIMIT 1', [openid])
+    if (!user) throw notFound('用户不存在')
+    if (Number(user.status) !== 1) throw new ApiError(1003, '用户已被禁用')
+    await db.query('UPDATE weChat_user SET last_login_at = ?, updated_at = ? WHERE id = ?', [nowText(), nowText(), user.id])
+  } else {
+    const role = String(req.body.role || 'student')
+    user = await ensureDevUser(role)
+  }
+  const payload = await userPayload(user)
+  ok(res, { token: signToken(user), ...payload })
+}))
+
 router.post('/wx-login', asyncHandler(async (req, res) => {
   const code = String(req.body.code || '').trim()
   if (!code) throw badRequest('code 不能为空')
