@@ -1,0 +1,21 @@
+{
+  "_说明": "安全模式与测试端口配置。SSH/数据库配置复用 02-SQL发版工具/02-服务器升级配置.json。",
+  "_字段说明": {
+    "sshConfig": "SSH 配置来源，相对本工具目录。",
+    "remoteBase": "服务器项目根目录。",
+    "serverDir": "后端代码目录，.env 在这里。",
+    "appName": "PM2 应用名。",
+    "port": "后端端口，也是测试端口。",
+    "remoteScript": "服务器端安全控制脚本路径，每次自动上传。",
+    "options.healthRetries": "健康检查重试次数。"
+  },
+  "sshConfig": "../02-SQL发版工具/02-服务器升级配置.json",
+  "remoteBase": "/usr/qgTest_miniProgram/weChat-edu-video",
+  "serverDir": "/usr/qgTest_miniProgram/weChat-edu-video/03-server",
+  "appName": "wechat-edu-api",
+  "port": 3100,
+  "remoteScript": "/usr/qgTest_miniProgram/weChat-edu-video/security-deploy/security.sh",
+  "options": {
+    "healthRetries": 8
+  }
+}

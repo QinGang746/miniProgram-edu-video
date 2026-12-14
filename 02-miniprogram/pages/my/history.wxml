@@ -1,0 +1,38 @@
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content" style="color:#26303d;font-weight:600;">学习记录</view>
+</cu-custom>
+
+<view class="edu-page">
+  <view class="edu-container">
+    <view wx:if="{{list.length === 0}}" class="edu-empty">
+      <text class="cuIcon cuIcon-time"></text>
+      <view>还没有学习记录，去看一节课吧</view>
+    </view>
+
+    <view
+      wx:for="{{list}}"
+      wx:key="id"
+      class="edu-card"
+      style="margin-bottom:20rpx;padding:20rpx;"
+      data-id="{{item.videoId}}"
+      bindtap="goVideo"
+    >
+      <view class="edu-row">
+        <view class="edu-inline-cover {{item.coverClass}}" style="width:210rpx;height:132rpx;">
+          <text class="cuIcon {{item.icon}}"></text>
+        </view>
+        <view class="edu-flex1" style="margin-left:18rpx;">
+          <view class="edu-video-title edu-ellipsis">{{item.title}}</view>
+          <view class="edu-sub" style="margin-top:6rpx;">{{item.courseTitle}}</view>
+          <view class="edu-row" style="margin-top:14rpx;">
+            <view class="cu-progress round" style="flex:1;height:10rpx;">
+              <view class="{{item.progress >= 100 ? 'bg-gradual-green' : 'bg-gradual-blue'}}" style="width:{{item.progress}}%"></view>
+            </view>
+            <text class="edu-sub" style="margin-left:12rpx;">{{item.progress}}%</text>
+          </view>
+          <view class="edu-sub" style="margin-top:8rpx;">{{item.teacherName}} · {{item.updatedAt}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

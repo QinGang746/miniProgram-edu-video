@@ -1,0 +1,168 @@
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content" style="color:#26303d;font-weight:600;">学习计划</view>
+</cu-custom>
+
+<view class="edu-page" style="padding-bottom:60rpx;">
+  <view class="edu-plan-page-hero">
+    <view class="edu-between">
+      <view>
+        <view class="edu-plan-label" style="color:rgba(255,255,255,.75);">当前计划</view>
+        <view style="font-size:38rpx;font-weight:700;margin-top:8rpx;">
+          {{plan ? plan.gradeName + ' · ' + plan.subjectName : '还没有学习计划'}}
+        </view>
+        <view style="font-size:23rpx;color:rgba(255,255,255,.78);margin-top:8rpx;">
+          {{plan ? '目标日期 ' + plan.targetDate : '给自己定一个目标分数'}}
+        </view>
+      </view>
+      <text class="cuIcon cuIcon-form" style="font-size:100rpx;color:rgba(255,255,255,.2);"></text>
+    </view>
+    <view wx:if="{{plan}}" class="edu-row" style="margin-top:26rpx;align-items:flex-end;">
+      <view>
+        <view class="edu-plan-score">{{plan.targetScore}}<text style="font-size:24rpx;">分</text></view>
+        <view class="edu-plan-label">目标分数</view>
+      </view>
+      <view style="margin-left:36rpx;">
+        <view style="font-size:32rpx;font-weight:600;">{{plan.currentScore}} 分</view>
+        <view class="edu-plan-label">当前作业平均</view>
+      </view>
+      <view style="margin-left:auto;text-align:right;">
+        <view style="font-size:26rpx;">{{plan.weeklyVideosDone}}/{{plan.weeklyVideos}} 节</view>
+        <view class="edu-plan-label">本周视频</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="edu-container" style="margin-top:-16rpx;">
+    <block wx:if="{{!editing && plan}}">
+      <view class="edu-card edu-card-pad">
+        <view class="edu-between">
+          <view class="edu-section-title">目标进度</view>
+          <view class="cu-btn round sm line-blue" bindtap="toggleEdit">调整计划</view>
+        </view>
+
+        <view style="margin-top:22rpx;">
+          <view class="edu-between" style="font-size:24rpx;color:#5a6472;">
+            <text>目标分数 {{plan.targetScore}} 分</text>
+            <text>当前 {{plan.currentScore}} 分</text>
+          </view>
+          <view class="cu-progress round" style="margin-top:10rpx;height:14rpx;">
+            <view class="bg-gradual-blue" style="width:{{progress.score}}%"></view>
+          </view>
+        </view>
+
+        <view style="margin-top:22rpx;">
+          <view class="edu-between" style="font-size:24rpx;color:#5a6472;">
+            <text>本周学习 {{plan.weeklyMinutes}} / {{plan.dailyMinutes * 5}} 分钟</text>
+            <text>{{progress.minutes}}%</text>
+          </view>
+          <view class="cu-progress round" style="margin-top:10rpx;height:14rpx;">
+            <view class="bg-gradual-green" style="width:{{progress.minutes}}%"></view>
+          </view>
+        </view>
+
+        <view style="margin-top:22rpx;">
+          <view class="edu-between" style="font-size:24rpx;color:#5a6472;">
+            <text>本周视频 {{plan.weeklyVideosDone}} / {{plan.weeklyVideos}} 节</text>
+            <text>{{progress.videos}}%</text>
+          </view>
+          <view class="cu-progress round" style="margin-top:10rpx;height:14rpx;">
+            <view class="bg-gradual-orange" style="width:{{progress.videos}}%"></view>
+          </view>
+        </view>
+      </view>
+
+      <view class="edu-card edu-card-pad edu-section">
+        <view class="edu-section-title">计划详情</view>
+        <view class="edu-list" style="margin-top:14rpx;box-shadow:none;">
+          <view class="edu-list-item">
+            <view class="edu-list-icon" style="background:linear-gradient(135deg,#4facfe,#0081ff);"><text class="cuIcon cuIcon-read"></text></view>
+            <view class="edu-flex1">
+              <view class="edu-list-title">{{plan.subjectName}}</view>
+              <view class="edu-list-desc">{{plan.gradeName}} · 当前计划学科</view>
+            </view>
+          </view>
+          <view class="edu-list-item">
+            <view class="edu-list-icon" style="background:linear-gradient(135deg,#fbc97a,#f37b1d);"><text class="cuIcon cuIcon-time"></text></view>
+            <view class="edu-flex1">
+              <view class="edu-list-title">每日 {{plan.dailyMinutes}} 分钟</view>
+              <view class="edu-list-desc">每周目标 {{plan.weeklyVideos}} 节视频</view>
+            </view>
+          </view>
+          <view class="edu-list-item">
+            <view class="edu-list-icon" style="background:linear-gradient(135deg,#43e7d5,#1cbbb4);"><text class="cuIcon cuIcon-calendar"></text></view>
+            <view class="edu-flex1">
+              <view class="edu-list-title">目标日期 {{plan.targetDate}}</view>
+              <view class="edu-list-desc">到期后可在本页调整目标</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <block wx:if="{{editing}}">
+      <view class="edu-card edu-card-pad">
+        <view class="edu-section-title">{{plan ? '调整计划' : '制定学习计划'}}</view>
+
+        <view class="edu-form-row">
+          <view class="edu-form-label">学科</view>
+          <picker class="edu-form-value" range="{{subjectNames}}" value="{{subjectIndex}}" bindchange="onSubjectChange">
+            <view class="edu-between">
+              <text>{{subjectNames[subjectIndex]}}</text>
+              <text class="cuIcon cuIcon-right edu-muted"></text>
+            </view>
+          </picker>
+        </view>
+
+        <view class="edu-form-row">
+          <view class="edu-form-label">目标分数</view>
+          <view class="edu-form-value edu-row">
+            <input class="edu-input" type="digit" style="width:160rpx;" placeholder="90" value="{{targetScore}}" bindinput="onTargetScore" />
+            <text class="edu-sub" style="margin-left:10rpx;">分</text>
+          </view>
+        </view>
+
+        <view class="edu-form-row">
+          <view class="edu-form-label">目标日期</view>
+          <picker class="edu-form-value" mode="date" value="{{targetDate}}" bindchange="onDateChange">
+            <view class="edu-between">
+              <text>{{targetDate}}</text>
+              <text class="cuIcon cuIcon-right edu-muted"></text>
+            </view>
+          </picker>
+        </view>
+
+        <view class="edu-form-row">
+          <view class="edu-form-label">每日学习</view>
+          <picker class="edu-form-value" range="{{dailyLabels}}" value="{{dailyIndex}}" bindchange="onDailyChange">
+            <view class="edu-between">
+              <text>{{dailyLabels[dailyIndex]}}</text>
+              <text class="cuIcon cuIcon-right edu-muted"></text>
+            </view>
+          </picker>
+        </view>
+
+        <view class="edu-form-row">
+          <view class="edu-form-label">每周视频</view>
+          <picker class="edu-form-value" range="{{weeklyLabels}}" value="{{weeklyIndex}}" bindchange="onWeeklyChange">
+            <view class="edu-between">
+              <text>{{weeklyLabels[weeklyIndex]}}</text>
+              <text class="cuIcon cuIcon-right edu-muted"></text>
+            </view>
+          </picker>
+        </view>
+
+        <view class="cu-btn block bg-gradual-blue round" style="height:86rpx;margin-top:22rpx;" bindtap="save">保存计划</view>
+        <view wx:if="{{plan}}" class="cu-btn block line-blue round" style="margin-top:14rpx;" bindtap="toggleEdit">取消</view>
+      </view>
+    </block>
+
+    <view class="edu-card edu-card-pad edu-section">
+      <view class="edu-row">
+        <text class="cuIcon cuIcon-info" style="color:#0081ff;font-size:34rpx;margin-right:12rpx;"></text>
+        <view class="edu-sub" style="flex:1;line-height:1.7;">
+          目标分数目前参考作业批改的平均分；每周学习时长和视频完成数来自学习记录。后续可接入考试/测评，做更精确的目标预测。
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

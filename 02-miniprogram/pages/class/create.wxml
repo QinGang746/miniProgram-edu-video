@@ -1,0 +1,74 @@
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content" style="color:#26303d;font-weight:600;">创建班级</view>
+</cu-custom>
+
+<view class="edu-page" style="padding-bottom:60rpx;">
+  <view style="padding:24rpx 28rpx 44rpx;background:linear-gradient(135deg,#0081ff,#1cbbb4);color:#fff;border-radius:0 0 40rpx 40rpx;">
+    <view style="font-size:38rpx;font-weight:700;">创建一个班级</view>
+    <view class="edu-sub" style="color:rgba(255,255,255,.82);margin-top:8rpx;">学生用邀请码加入，之后你就能在班级里布置作业。</view>
+  </view>
+
+  <view class="edu-container" style="margin-top:-16rpx;">
+    <view class="edu-card edu-card-pad">
+      <view class="edu-section-title">班级信息</view>
+
+      <view class="edu-form-row">
+        <view class="edu-form-label">班级名称</view>
+        <input class="edu-input" placeholder="例如：八年级（3）班数学" placeholder-class="edu-placeholder" value="{{name}}" bindinput="onName" />
+      </view>
+
+      <view class="edu-form-row">
+        <view class="edu-form-label">年级</view>
+        <picker class="edu-form-value" range="{{gradeNames}}" value="{{gradeIndex}}" bindchange="onGradeChange">
+          <view class="edu-between">
+            <text>{{selectedGradeName}}</text>
+            <text class="cuIcon cuIcon-right edu-muted"></text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="edu-form-row">
+        <view class="edu-form-label">学科</view>
+        <picker class="edu-form-value" range="{{subjectNames}}" value="{{subjectIndex}}" bindchange="onSubjectChange">
+          <view class="edu-between">
+            <text>{{subjectNames[subjectIndex]}}</text>
+            <text class="cuIcon cuIcon-right edu-muted"></text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="edu-form-row">
+        <view class="edu-form-label">班级简介</view>
+        <input class="edu-input" placeholder="一句话介绍这个班级" placeholder-class="edu-placeholder" value="{{intro}}" bindinput="onIntro" />
+      </view>
+
+      <view class="edu-form-row">
+        <view class="edu-form-label">班级公告</view>
+        <textarea class="edu-textarea" style="min-height:130rpx;" placeholder="例如：每周三晚 8 点前提交作业" placeholder-class="edu-placeholder" value="{{notice}}" bindinput="onNotice" />
+      </view>
+    </view>
+
+    <view class="edu-card edu-card-pad edu-section">
+      <view class="edu-between">
+        <view class="edu-section-title">班级邀请码</view>
+        <view class="cu-btn round sm line-blue" bindtap="refreshCode">刷新</view>
+      </view>
+      <view class="edu-code-box" style="margin-top:18rpx;" bindtap="copyCode">{{inviteCode}}</view>
+      <view class="edu-between" style="margin-top:12rpx;">
+        <view class="edu-sub">学生输入此码加入班级</view>
+        <view class="cu-btn round sm bg-gradual-blue" bindtap="copyCode">复制</view>
+      </view>
+    </view>
+
+    <view class="edu-card edu-card-pad edu-section">
+      <view class="edu-row">
+        <text class="cuIcon cuIcon-info" style="color:#0081ff;font-size:34rpx;margin-right:12rpx;"></text>
+        <view class="edu-sub" style="flex:1;line-height:1.7;">班级仅用于作业：公开视频仍然面向所有用户。创建后可重置邀请码、移除成员、归档班级。</view>
+      </view>
+    </view>
+
+    <view class="cu-btn block bg-gradual-blue round" style="height:88rpx;margin-top:24rpx;" bindtap="create">
+      {{creating ? '创建中…' : '创建班级'}}
+    </view>
+  </view>
+</view>

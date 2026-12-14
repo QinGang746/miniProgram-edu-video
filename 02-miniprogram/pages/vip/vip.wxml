@@ -1,0 +1,82 @@
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content" style="color:#26303d;font-weight:600;">全站 VIP</view>
+</cu-custom>
+
+<view class="edu-page" style="padding-bottom:60rpx;">
+  <view class="edu-vip-hero">
+    <view class="edu-between">
+      <view>
+        <view class="edu-vip-tag">
+          <text class="cuIcon cuIcon-crownfill" style="margin-right:6rpx;"></text>
+          全站 VIP
+        </view>
+        <view style="font-size:38rpx;font-weight:700;margin-top:14rpx;">全站 VIP 内容权益</view>
+        <view style="font-size:23rpx;color:rgba(255,255,255,.82);margin-top:8rpx;">
+          {{isVip ? '有效期至 ' + vipStatus.expireText + ' · 还剩 ' + vipStatus.daysLeft + ' 天' : 'VIP 视频免阅读时长 · 系列/单视频另购'}}
+        </view>
+      </view>
+      <text class="cuIcon cuIcon-crownfill" style="font-size:110rpx;color:rgba(255,255,255,.22);"></text>
+    </view>
+  </view>
+
+  <view class="edu-container" style="margin-top:-20rpx;">
+    <view class="edu-card edu-card-pad">
+      <view class="edu-section-title">VIP 权益</view>
+      <view class="edu-list" style="margin-top:14rpx;box-shadow:none;">
+        <view class="edu-list-item">
+          <view class="edu-list-icon" style="background:linear-gradient(135deg,#f6d365,#f39c12);"><text class="cuIcon cuIcon-vip"></text></view>
+          <view class="edu-flex1">
+            <view class="edu-list-title">全站 VIP 视频</view>
+            <view class="edu-list-desc">VIP 会员观看 VIP 视频免阅读时长</view>
+          </view>
+        </view>
+        <view class="edu-list-item">
+          <view class="edu-list-icon" style="background:linear-gradient(135deg,#4facfe,#0081ff);"><text class="cuIcon cuIcon-read"></text></view>
+          <view class="edu-flex1">
+            <view class="edu-list-title">提前学高年级</view>
+            <view class="edu-list-desc">高年级课程免费开放，VIP 会员免阅读时长</view>
+          </view>
+        </view>
+        <view class="edu-list-item">
+          <view class="edu-list-icon" style="background:linear-gradient(135deg,#a18cd1,#6739b6);"><text class="cuIcon cuIcon-crown"></text></view>
+          <view class="edu-flex1">
+            <view class="edu-list-title">专属标识</view>
+            <view class="edu-list-desc">个人中心展示 VIP 身份与有效期</view>
+          </view>
+        </view>
+      </view>
+      <view class="edu-sub" style="margin-top:12rpx;">说明：VIP 会员观看 VIP 视频不扣阅读时长；非 VIP 用户可用阅读时长观看 VIP 视频；系列课和单个视频仍按各自价格单独购买，VIP 不包含它们。</view>
+    </view>
+
+    <view class="edu-card edu-card-pad edu-section">
+      <view class="edu-section-title">选择套餐</view>
+      <view class="edu-row" style="margin-top:16rpx;">
+        <view
+          wx:for="{{plans}}"
+          wx:key="id"
+          class="edu-vip-plan {{selectedIndex === index ? 'active' : ''}}"
+          style="flex:1;margin-right:{{index === plans.length - 1 ? 0 : 12}}rpx;"
+          data-index="{{index}}"
+          bindtap="selectPlan"
+        >
+          <view class="edu-vip-price">¥{{item.price}}</view>
+          <view class="edu-vip-origin">¥{{item.originalPrice}}</view>
+          <view class="edu-vip-name">{{item.title}}</view>
+        </view>
+      </view>
+      <view class="cu-btn block bg-gradual-orange round" style="height:88rpx;margin-top:24rpx;" bindtap="buy">
+        {{isVip ? '续费 VIP（演示）' : '立即开通（演示）'}}
+      </view>
+      <view class="edu-sub" style="margin-top:10rpx;text-align:center;">当前为 mock 支付，不会真实扣款</view>
+    </view>
+
+    <view class="edu-card edu-card-pad edu-section">
+      <view class="edu-row">
+        <text class="cuIcon cuIcon-info" style="color:#f37b1d;font-size:34rpx;margin-right:12rpx;"></text>
+        <view class="edu-sub" style="flex:1;line-height:1.7;">
+          真实上线需要微信支付商户号、API 证书和服务端回调验签；当前阶段先验证商品/订单/权益模型。
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

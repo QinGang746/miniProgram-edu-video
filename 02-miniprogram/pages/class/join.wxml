@@ -1,0 +1,49 @@
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content" style="color:#26303d;font-weight:600;">加入班级</view>
+</cu-custom>
+
+<view class="edu-page">
+  <view style="padding:24rpx 28rpx 50rpx;background:linear-gradient(135deg,#0081ff,#1cbbb4);color:#fff;border-radius:0 0 40rpx 40rpx;">
+    <view style="font-size:38rpx;font-weight:700;">输入班级邀请码</view>
+    <view class="edu-sub" style="color:rgba(255,255,255,.82);margin-top:8rpx;">加入后即可看到该班级的作业，并提交给老师批改。</view>
+  </view>
+
+  <view class="edu-container" style="margin-top:-16rpx;">
+    <view class="edu-card edu-card-pad">
+      <view class="edu-sub" style="text-align:center;">6 位邀请码</view>
+      <input
+        class="edu-code-input"
+        style="margin-top:18rpx;height:110rpx;text-align:center;letter-spacing:18rpx;font-size:56rpx;font-weight:700;color:#0081ff;background:#f0f7ff;border-radius:20rpx;"
+        maxlength="6"
+        placeholder="请输入"
+        placeholder-class="edu-placeholder"
+        value="{{code}}"
+        bindinput="onInput"
+      />
+      <view class="cu-btn block bg-gradual-blue round" style="height:88rpx;margin-top:22rpx;" bindtap="join">加入班级</view>
+      <view class="cu-btn block line-blue round" style="margin-top:14rpx;" bindtap="scanCode">扫码加入（预留）</view>
+    </view>
+
+    <view class="edu-card edu-card-pad edu-section">
+      <view class="edu-section-title">演示邀请码</view>
+      <view class="edu-list" style="margin-top:14rpx;box-shadow:none;">
+        <view wx:for="{{demoCodes}}" wx:key="code" class="edu-list-item" data-code="{{item.code}}" bindtap="useDemo">
+          <view class="edu-list-icon" style="background:#0081ff;"><text class="cuIcon cuIcon-friend"></text></view>
+          <view class="edu-flex1">
+            <view class="edu-list-title">{{item.name}}</view>
+            <view class="edu-list-desc">{{item.code}}</view>
+          </view>
+          <text class="cuIcon cuIcon-right edu-arrow"></text>
+        </view>
+      </view>
+      <view class="edu-sub" style="margin-top:12rpx;">点击演示邀请码自动填入；静态演示会修改本地 mock 数据。</view>
+    </view>
+
+    <view class="edu-card edu-card-pad edu-section">
+      <view class="edu-row">
+        <text class="cuIcon cuIcon-info" style="color:#0081ff;font-size:34rpx;margin-right:12rpx;"></text>
+        <view class="edu-sub" style="flex:1;line-height:1.7;">邀请码由老师创建班级时生成，可重置。加入班级只是获得作业权限，所有公开视频无需加入班级即可观看。</view>
+      </view>
+    </view>
+  </view>
+</view>

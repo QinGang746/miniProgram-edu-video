@@ -1,0 +1,15 @@
+HOME {"role":"student","user":"林小满","grade":8,"videos":4,"time":"01:31:08","plan":true,"stats":{"videoCount":0,"onlineVideoCount":0,"classCount":0,"homeworkCount":0,"pendingGrade":0,"studentCount":0}}
+shot 20-real-home
+STORE {"courses":18,"videos":42,"classes":2,"homework":3,"products":14}
+COURSES 6 八年级
+VIDEO 一次函数的图像 false true 01:31:08
+shot 21-real-video
+CLASSES 2
+HOMEWORK 3
+MY 林小满 0.4
+TEACHER {"role":"teacher","user":"王强老师","classes":2,"videos":3,"stats":{"videoCount":5,"onlineVideoCount":5,"classCount":3,"homeworkCount":3,"pendingGrade":1,"studentCount":5}}
+shot 22-real-teacher
+ADMIN {"role":"admin","user":"平台管理员","pending":2}
+shot 23-real-admin
+EXC 0 CONSOLE_ERR 0
+done

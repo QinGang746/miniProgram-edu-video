@@ -1,0 +1,93 @@
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content" style="color:#26303d;font-weight:600;">阅读时长</view>
+</cu-custom>
+
+<view class="edu-page" style="padding-bottom:60rpx;">
+  <view class="time-hero">
+    <view class="edu-between">
+      <view>
+        <view style="font-size:36rpx;font-weight:700;">看视频免费领时长</view>
+        <view style="font-size:22rpx;color:rgba(120,73,30,.72);margin-top:8rpx;">支持正版，广告收入将分成给创作者</view>
+      </view>
+      <text class="cuIcon cuIcon-time" style="font-size:72rpx;color:rgba(190,110,40,.22);"></text>
+    </view>
+
+    <view class="time-hourglass">
+      <view class="time-hourglass-glow"></view>
+      <view class="time-hourglass-value">{{balanceText}}</view>
+      <view class="time-hourglass-label">剩余时长</view>
+    </view>
+  </view>
+
+  <view class="edu-container" style="margin-top:-18rpx;">
+    <scroll-view scroll-x class="time-task-scroll">
+      <view
+        wx:for="{{tasks}}"
+        wx:key="id"
+        class="time-task-card {{selectedIndex === index ? 'active' : ''}} {{item.finished ? 'finished' : ''}}"
+        data-index="{{index}}"
+        bindtap="selectTask"
+      >
+        <view class="time-task-icon" style="background:{{item.color}};">
+          <text class="cuIcon {{item.icon}}"></text>
+        </view>
+        <view class="time-task-minute">{{item.rewardSeconds / 60}}分钟</view>
+        <view class="time-task-state">{{item.finished ? '已完成' : item.left + ' 次可领'}}</view>
+      </view>
+    </scroll-view>
+
+    <view class="time-tip">提前领时长，观看不中断</view>
+
+    <view class="cu-btn block time-primary-round" bindtap="onPrimary">
+      {{selectedTask ? selectedTask.button : '领取时长'}}
+    </view>
+
+    <view class="edu-card edu-card-pad edu-section">
+      <view class="edu-section-title">做任务领时长</view>
+      <view class="time-task-list">
+        <view wx:for="{{tasks}}" wx:key="id" class="time-task-row">
+          <view class="time-task-row-icon" style="background:{{item.color}};">
+            <text class="cuIcon {{item.icon}}"></text>
+          </view>
+          <view class="time-task-row-main">
+            <view class="time-task-row-title">{{item.title}}</view>
+            <view class="time-task-row-desc">{{item.desc}} · 今日还可领 {{item.left}} 次</view>
+          </view>
+          <view
+            class="cu-btn round sm {{item.finished ? 'line-gray' : 'line-orange'}}"
+            data-index="{{index}}"
+            bindtap="doTask"
+          >{{item.finished ? '已完成' : item.button}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="edu-card edu-card-pad edu-section">
+      <view class="edu-section-title">时长记录</view>
+      <view class="time-ledger">
+        <view wx:for="{{ledger}}" wx:key="id" class="time-ledger-row">
+          <view class="time-ledger-icon {{item.direction === 1 ? 'earn' : 'consume'}}">
+            <text class="cuIcon {{item.direction === 1 ? 'cuIcon-add' : 'cuIcon-time'}}"></text>
+          </view>
+          <view class="edu-flex1">
+            <view class="edu-list-title">{{item.title}}</view>
+            <view class="edu-list-desc">{{item.createdAt}}</view>
+          </view>
+          <view class="time-ledger-amount {{item.direction === 1 ? 'earn' : 'consume'}}">
+            {{item.direction === 1 ? '+' : '-'}}{{item.amountText}}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="time-rule-card">
+      <view class="time-rule-title">规则说明</view>
+      <view class="time-rule-item">1. 只在视频实际播放时扣减阅读时长，拖动进度条不会扣除未观看部分。</view>
+      <view class="time-rule-item">2. VIP 会员观看 VIP 视频免阅读时长；非 VIP 用户可用阅读时长观看 VIP 视频。</view>
+      <view wx:if="{{showPayment}}" class="time-rule-item">3. 系列课程/单个视频必须购买，阅读时长不能替代付费。</view>
+      <view wx:else class="time-rule-item">3. 当前仅开放免费/VIP 内容，暂未开放购买。</view>
+      <view wx:if="{{showPayment}}" class="time-rule-item">4. 当前为 mock 广告与 mock 支付，不会真实扣款或展示真实广告。</view>
+      <view wx:if="{{showDemo}}" class="time-demo-link" bindtap="setLowBalance">演示：把余额设为 1 分钟，测试播放中耗尽</view>
+    </view>
+  </view>
+</view>

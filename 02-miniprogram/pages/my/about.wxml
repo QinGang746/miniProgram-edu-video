@@ -1,0 +1,62 @@
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content" style="color:#26303d;font-weight:600;">关于</view>
+</cu-custom>
+
+<view class="edu-page">
+  <view class="edu-container">
+    <view class="edu-card edu-card-pad" style="text-align:center;padding:50rpx 28rpx;">
+      <view style="width:140rpx;height:140rpx;border-radius:40rpx;background:linear-gradient(135deg,#0081ff,#1cbbb4);display:flex;align-items:center;justify-content:center;margin:0 auto;box-shadow:0 16rpx 36rpx rgba(0,129,255,.28);">
+        <text class="cuIcon cuIcon-read" style="font-size:72rpx;color:#fff;"></text>
+      </view>
+      <view style="font-size:38rpx;font-weight:700;margin-top:24rpx;">微课学堂</view>
+      <view class="edu-sub" style="margin-top:8rpx;">教育视频 + 班级作业小程序</view>
+      <view class="cu-tag radius bg-blue margin-top">v{{version}}</view>
+    </view>
+
+    <view class="edu-card edu-card-pad edu-section">
+      <view class="edu-section-title">项目说明</view>
+      <view style="font-size:26rpx;line-height:1.9;color:#4f5b6b;margin-top:12rpx;">
+        所有用户都可以浏览公开课程与教学视频；老师使用邀请码注册，经管理员审核后上传视频、创建班级、布置作业；学生在班级内查看并提交作业，老师批改后可见分数与评语。
+      </view>
+    </view>
+
+    <view class="edu-card edu-card-pad edu-section">
+      <view class="edu-section-title">技术信息</view>
+      <view class="edu-list" style="margin-top:14rpx;box-shadow:none;">
+        <view class="edu-list-item">
+          <view class="edu-list-icon" style="background:#0081ff;"><text class="cuIcon cuIcon-apps"></text></view>
+          <view class="edu-flex1">
+            <view class="edu-list-title">前端</view>
+            <view class="edu-list-desc">原生微信小程序 + ColorUI</view>
+          </view>
+        </view>
+        <view class="edu-list-item">
+          <view class="edu-list-icon" style="background:#1cbbb4;"><text class="cuIcon cuIcon-command"></text></view>
+          <view class="edu-flex1">
+            <view class="edu-list-title">后端（规划）</view>
+            <view class="edu-list-desc">Node.js + Express + MySQL weChat_edu</view>
+          </view>
+        </view>
+        <view class="edu-list-item">
+          <view class="edu-list-icon" style="background:#f37b1d;"><text class="cuIcon cuIcon-upload"></text></view>
+          <view class="edu-flex1">
+            <view class="edu-list-title">媒体存储</view>
+            <view class="edu-list-desc">/usr/qgTest_miniProgram/edu/…</view>
+          </view>
+        </view>
+        <view class="edu-list-item">
+          <view class="edu-list-icon" style="background:#6739b6;"><text class="cuIcon cuIcon-time"></text></view>
+          <view class="edu-flex1">
+            <view class="edu-list-title">构建日期</view>
+            <view class="edu-list-desc">{{date}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="edu-card edu-card-pad edu-section">
+      <view class="cu-btn block line-blue round" bindtap="copyContact">复制项目标识</view>
+      <view class="edu-sub" style="margin-top:12rpx;text-align:center;">静态 UI 原型 · 数据均为演示</view>
+    </view>
+  </view>
+</view>

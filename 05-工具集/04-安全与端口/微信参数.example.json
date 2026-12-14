@@ -1,0 +1,11 @@
+{
+  "_说明": "复制本文件为 微信参数.local.json 后填写。该文件含 AppSecret，不要提交到公开仓库或发给别人。",
+  "_字段说明": {
+    "wxAppId": "小程序 AppID，当前项目为 wxb486689eef6f302c。",
+    "wxAppSecret": "小程序 AppSecret，在微信公众平台 → 开发管理 → 开发设置 → 开发者ID 生成/查看。",
+    "adminOpenids": "管理员微信 openid，多个用英文逗号分隔；可在 weChat_user 表 openid 字段查到。"
+  },
+  "wxAppId": "wxb486689eef6f302c",
+  "wxAppSecret": "",
+  "adminOpenids": ""
+}

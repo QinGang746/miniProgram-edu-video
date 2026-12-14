@@ -1,0 +1,81 @@
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content" style="color:#26303d;font-weight:600;">我的视频</view>
+</cu-custom>
+
+<view class="edu-page" style="padding-bottom:180rpx;">
+  <view style="padding:24rpx 28rpx 76rpx;background:linear-gradient(135deg,#0081ff,#1cbbb4);color:#fff;border-radius:0 0 40rpx 40rpx;">
+    <view class="edu-between">
+      <view>
+        <view style="font-size:36rpx;font-weight:700;">视频管理</view>
+        <view class="edu-sub" style="color:rgba(255,255,255,.82);margin-top:8rpx;">共 {{stats.total}} 个视频 · {{stats.views}} 次播放</view>
+      </view>
+      <view class="cu-btn round bg-white" style="color:#0081ff;" bindtap="goUpload">
+        <text class="cuIcon cuIcon-add" style="margin-right:6rpx;"></text>上传
+      </view>
+    </view>
+  </view>
+
+  <view class="edu-container" style="margin-top:-44rpx;position:relative;z-index:2;">
+    <view class="edu-stat-row">
+      <view class="edu-stat-card">
+        <view class="edu-stat-num blue">{{stats.online}}</view>
+        <view class="edu-stat-label">已上架</view>
+      </view>
+      <view class="edu-stat-card">
+        <view class="edu-stat-num orange">{{stats.draft}}</view>
+        <view class="edu-stat-label">草稿</view>
+      </view>
+      <view class="edu-stat-card">
+        <view class="edu-stat-num green">{{stats.total - stats.online - stats.draft}}</view>
+        <view class="edu-stat-label">已下架</view>
+      </view>
+    </view>
+
+    <view class="edu-tabs" style="margin-top:24rpx;">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="edu-tab {{filter === item.key ? 'edu-tab-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="selectFilter"
+      >{{item.name}}</view>
+    </view>
+
+    <view class="edu-section">
+      <view wx:if="{{list.length === 0}}" class="edu-empty">
+        <text class="cuIcon cuIcon-video"></text>
+        <view>这个分类下还没有视频</view>
+      </view>
+
+      <view wx:for="{{list}}" wx:key="id" class="edu-card" style="margin-bottom:20rpx;padding:20rpx;">
+        <view class="edu-row">
+          <view class="edu-inline-cover {{item.coverClass}}" style="width:210rpx;height:132rpx;margin-right:18rpx;">
+            <text class="cuIcon {{item.icon}}"></text>
+            <view class="edu-duration">{{item.durationText}}</view>
+          </view>
+          <view class="edu-flex1">
+            <view class="edu-video-title edu-ellipsis">{{item.title}}</view>
+            <view class="edu-sub" style="margin-top:6rpx;">{{item.gradeName}} · {{item.courseTitle}}</view>
+            <view class="edu-row" style="margin-top:12rpx;">
+              <view class="cu-tag radius sm {{item.accessClass}}">{{item.accessText}}</view>
+              <view class="cu-tag radius sm {{item.statusClass}}" style="margin-left:8rpx;">{{item.statusText}}</view>
+              <view class="edu-sub" style="margin-left:12rpx;">{{item.views}} 次播放</view>
+            </view>
+          </view>
+        </view>
+        <view class="edu-row" style="margin-top:16rpx;justify-content:flex-end;">
+          <view class="cu-btn round sm line-blue" data-id="{{item.id}}" bindtap="editVideo">编辑</view>
+          <view
+            class="cu-btn round sm {{item.status === 1 ? 'line-orange' : 'line-green'}} margin-left-sm"
+            data-id="{{item.id}}"
+            bindtap="toggleStatus"
+          >{{item.status === 1 ? '下架' : '上架'}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="edu-fab" bindtap="goUpload">
+    <text class="cuIcon cuIcon-add"></text>
+  </view>
+</view>

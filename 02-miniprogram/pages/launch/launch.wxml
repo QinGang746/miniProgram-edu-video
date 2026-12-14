@@ -1,0 +1,24 @@
+<view class="launch">
+  <view class="launch-glow launch-glow-1"></view>
+  <view class="launch-glow launch-glow-2"></view>
+  <view class="launch-grid"></view>
+
+  <view class="launch-content">
+    <view class="launch-logo">微</view>
+    <view class="launch-title">微课学堂</view>
+    <view class="launch-slogan">按年级学 · 跟着老师走</view>
+
+    <view class="launch-tags">
+      <text>1-12 年级</text>
+      <text>公开视频</text>
+      <text>班级作业</text>
+    </view>
+
+    <view class="launch-progress">
+      <view class="launch-progress-fill"></view>
+    </view>
+    <view class="launch-loading">正在准备你的课程…</view>
+  </view>
+
+  <view class="launch-skip" bindtap="skip">演示：跳过授权直接进入</view>
+</view>

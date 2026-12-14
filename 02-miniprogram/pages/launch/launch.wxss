@@ -1,0 +1,199 @@
+page {
+  background: #071a33;
+}
+
+.launch {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(600rpx 400rpx at 15% 10%, rgba(0, 129, 255, 0.5), transparent 70%),
+    radial-gradient(520rpx 420rpx at 90% 85%, rgba(28, 187, 180, 0.38), transparent 70%),
+    linear-gradient(160deg, #061a33 0%, #0a2b55 55%, #0b3d63 100%);
+  color: #ffffff;
+}
+
+.launch-glow {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.5;
+  animation: float 6s ease-in-out infinite;
+}
+
+.launch-glow-1 {
+  width: 360rpx;
+  height: 360rpx;
+  left: -120rpx;
+  top: 120rpx;
+  background: rgba(0, 129, 255, 0.5);
+}
+
+.launch-glow-2 {
+  width: 300rpx;
+  height: 300rpx;
+  right: -100rpx;
+  bottom: 160rpx;
+  background: rgba(28, 187, 180, 0.42);
+  animation-delay: -2s;
+}
+
+.launch-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  opacity: 0.18;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.16) 1rpx, transparent 1rpx),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.16) 1rpx, transparent 1rpx);
+  background-size: 80rpx 80rpx;
+}
+
+.launch-content {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 26%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 60rpx;
+}
+
+.launch-logo {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 78rpx;
+  font-weight: 700;
+  background: linear-gradient(135deg, #4facfe, #1cbbb4);
+  box-shadow: 0 0 0 0 rgba(76, 190, 255, 0.5), 0 30rpx 70rpx rgba(0, 129, 255, 0.4);
+  animation: logoIn 1.1s cubic-bezier(0.2, 0.9, 0.25, 1.2) both, logoPulse 2.4s ease-in-out 1.1s infinite;
+}
+
+.launch-title {
+  margin-top: 34rpx;
+  font-size: 56rpx;
+  font-weight: 700;
+  letter-spacing: 6rpx;
+  animation: fadeUp 0.8s ease 0.45s both;
+}
+
+.launch-slogan {
+  margin-top: 14rpx;
+  font-size: 25rpx;
+  color: rgba(255, 255, 255, 0.72);
+  letter-spacing: 2rpx;
+  animation: fadeUp 0.8s ease 0.65s both;
+}
+
+.launch-tags {
+  display: flex;
+  margin-top: 34rpx;
+  animation: fadeUp 0.8s ease 0.85s both;
+}
+
+.launch-tags text {
+  margin: 0 8rpx;
+  padding: 8rpx 18rpx;
+  border-radius: 22rpx;
+  font-size: 21rpx;
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1rpx solid rgba(255, 255, 255, 0.16);
+}
+
+.launch-progress {
+  width: 320rpx;
+  height: 6rpx;
+  border-radius: 6rpx;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  margin-top: 60rpx;
+}
+
+.launch-progress-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 6rpx;
+  background: linear-gradient(90deg, #4facfe, #1cbbb4);
+  animation: loading 1.7s ease-in-out 0.2s forwards;
+}
+
+.launch-loading {
+  margin-top: 16rpx;
+  font-size: 21rpx;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 1rpx;
+  animation: fadeUp 0.8s ease 1s both;
+}
+
+.launch-skip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(50rpx + env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.45);
+  text-decoration: underline;
+}
+
+@keyframes logoIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-12deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes logoPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(76, 190, 255, 0.4), 0 30rpx 70rpx rgba(0, 129, 255, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 18rpx rgba(76, 190, 255, 0), 0 30rpx 70rpx rgba(0, 129, 255, 0.4);
+  }
+}
+
+@keyframes fadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(24rpx);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes loading {
+  0% {
+    width: 0;
+  }
+  70% {
+    width: 78%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-24rpx);
+  }
+}

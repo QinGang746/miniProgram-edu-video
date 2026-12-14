@@ -1,0 +1,103 @@
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content" style="color:#26303d;font-weight:600;">老师审核</view>
+</cu-custom>
+
+<view class="edu-page" style="padding-bottom:60rpx;">
+  <view style="padding:24rpx 28rpx 44rpx;background:linear-gradient(135deg,#6739b6,#0081ff);color:#fff;border-radius:0 0 40rpx 40rpx;">
+    <view style="font-size:36rpx;font-weight:700;">老师入驻审核</view>
+    <view class="edu-sub" style="color:rgba(255,255,255,.82);margin-top:8rpx;">邀请码已校验，管理员确认身份后即可开课</view>
+    <view class="edu-row" style="margin-top:22rpx;">
+      <view style="flex:1;text-align:center;">
+        <view style="font-size:40rpx;font-weight:700;color:#ffd88a;">{{stats.pending}}</view>
+        <view class="edu-sub" style="color:rgba(255,255,255,.75);">待审核</view>
+      </view>
+      <view style="flex:1;text-align:center;">
+        <view style="font-size:40rpx;font-weight:700;">{{stats.approved}}</view>
+        <view class="edu-sub" style="color:rgba(255,255,255,.75);">已通过</view>
+      </view>
+      <view style="flex:1;text-align:center;">
+        <view style="font-size:40rpx;font-weight:700;">{{stats.rejected}}</view>
+        <view class="edu-sub" style="color:rgba(255,255,255,.75);">已驳回</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="edu-container" style="margin-top:-20rpx;">
+    <scroll-view scroll-x class="edu-chip-scroll">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="edu-chip {{filter === item.key ? 'edu-chip-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="selectFilter"
+      >{{item.name}}</view>
+    </scroll-view>
+
+    <view class="edu-section">
+      <view wx:if="{{list.length === 0}}" class="edu-empty">
+        <text class="cuIcon cuIcon-roundcheck"></text>
+        <view>这个分类下没有老师</view>
+      </view>
+
+      <view wx:for="{{list}}" wx:key="id" class="edu-card edu-card-pad" style="margin-bottom:20rpx;">
+        <view class="edu-between">
+          <view class="edu-row">
+            <view class="edu-avatar" style="background:{{item.avatarColor}};">{{item.shortName}}</view>
+            <view style="margin-left:16rpx;">
+              <view class="edu-list-title" style="font-weight:600;">{{item.name}} · {{item.subjectName}}</view>
+              <view class="edu-list-desc">{{item.phone}} · {{item.appliedAt}} 提交</view>
+            </view>
+          </view>
+          <view class="cu-tag radius {{item.statusClass}}">{{item.statusText}}</view>
+        </view>
+
+        <view wx:if="{{item.remark}}" style="margin-top:14rpx;background:#f7f9fc;border-radius:14rpx;padding:14rpx;font-size:24rpx;color:#6b7686;line-height:1.6;">
+          审核备注：{{item.remark}}
+        </view>
+
+        <view wx:if="{{item.status === 1}}" class="edu-row" style="margin-top:18rpx;">
+          <view class="cu-btn bg-gradual-green round" style="flex:1;" data-id="{{item.id}}" bindtap="approve">通过</view>
+          <view class="cu-btn line-orange round" style="flex:1;margin-left:16rpx;" data-index="{{index}}" bindtap="openReject">驳回</view>
+        </view>
+
+        <view wx:if="{{item.status !== 1}}" class="edu-row" style="margin-top:16rpx;justify-content:flex-end;">
+          <view class="cu-btn round sm line-blue" bindtap="viewProfile">查看资料</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="edu-card edu-card-pad">
+      <view class="edu-row">
+        <text class="cuIcon cuIcon-info" style="color:#0081ff;font-size:34rpx;margin-right:12rpx;"></text>
+        <view class="edu-sub" style="flex:1;line-height:1.7;">审核结果会立即同步到老师端；驳回时请写清原因，方便老师补充资料后重新提交。</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="cu-modal {{modalVisible ? 'show' : ''}}">
+    <view class="cu-dialog">
+      <view class="cu-bar bg-white justify-end">
+        <view class="content">驳回老师申请</view>
+        <view class="action" bindtap="closeReject">
+          <text class="cuIcon cuIcon-close text-gray"></text>
+        </view>
+      </view>
+      <view class="padding-xl">
+        <view class="edu-sub" style="margin-bottom:10rpx;">驳回原因（老师可见）</view>
+        <textarea
+          class="edu-textarea"
+          style="min-height:160rpx;background:#f7f9fc;border-radius:16rpx;padding:18rpx;"
+          placeholder="例如：任教学科与资料不符，请补充教师资格证明。"
+          placeholder-class="edu-placeholder"
+          maxlength="200"
+          value="{{rejectReason}}"
+          bindinput="onReasonInput"
+        />
+      </view>
+      <view class="cu-bar bg-white">
+        <view class="action margin-0 flex-sub text-grey" bindtap="closeReject">取消</view>
+        <view class="action margin-0 flex-sub text-orange solid-left" bindtap="submitReject">确认驳回</view>
+      </view>
+    </view>
+  </view>
+</view>

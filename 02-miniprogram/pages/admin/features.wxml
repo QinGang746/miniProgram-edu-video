@@ -1,0 +1,81 @@
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content" style="color:#26303d;font-weight:600;">功能开关</view>
+</cu-custom>
+
+<view class="edu-page" style="padding-bottom:60rpx;">
+  <view style="padding:24rpx 28rpx 48rpx;background:linear-gradient(135deg,#6739b6,#0081ff);color:#fff;border-radius:0 0 40rpx 40rpx;">
+    <view style="font-size:36rpx;font-weight:700;">功能开关</view>
+    <view class="edu-sub" style="color:rgba(255,255,255,.82);margin-top:8rpx;">AI 功能 + VIP/购买入口；关闭 AI 后仅白名单可用，关闭购买后隐藏 VIP/增购。</view>
+  </view>
+
+  <view class="edu-container" style="margin-top:-16rpx;">
+    <view wx:for="{{flags}}" wx:key="key" class="edu-card edu-card-pad" style="margin-bottom:18rpx;border:2rpx solid {{activeKey === item.key ? '#0081ff' : '#ffffff'}};" data-key="{{item.key}}" bindtap="selectFlag">
+      <view class="edu-between">
+        <view class="edu-row">
+          <view class="edu-list-icon" style="background:linear-gradient(135deg,#a18cd1,#6739b6);">
+            <text class="cuIcon {{item.key === 'payment_enabled' ? 'cuIcon-order' : (item.key === 'ai_solver' ? 'cuIcon-magic' : 'cuIcon-edit')}}"></text>
+          </view>
+          <view style="margin-left:16rpx;">
+            <view class="edu-list-title" style="font-weight:600;">{{item.name}}</view>
+            <view class="edu-list-desc">{{item.desc}}</view>
+          </view>
+        </view>
+        <switch checked="{{item.enabled}}" color="#0081ff" data-key="{{item.key}}" bindchange="toggleFlag" />
+      </view>
+      <view class="edu-sub" style="margin-top:10rpx;">
+        {{item.key === 'payment_enabled' ? (item.enabled ? '状态：入口已显示' : '状态：入口已隐藏') : (item.enabled ? '状态：全局开启' : '状态：全局关闭（仅白名单）')}}
+      </view>
+    </view>
+
+    <view wx:if="{{activeKey !== 'payment_enabled'}}" class="edu-card edu-card-pad edu-section">
+      <view class="edu-between">
+        <view class="edu-section-title">白名单</view>
+        <view class="cu-tag radius bg-blue">{{activeKey === 'ai_solver' ? 'AI 解题' : 'AI 批改'}}</view>
+      </view>
+      <view class="edu-sub" style="margin-top:10rpx;">开关关闭时，以下用户/角色/年级仍可使用；管理员不受影响。</view>
+
+      <view class="edu-sub" style="margin-top:18rpx;font-weight:600;color:#4a6b9a;">用户</view>
+      <view style="display:flex;flex-wrap:wrap;margin-top:8rpx;">
+        <view
+          wx:for="{{userOptions}}"
+          wx:key="id"
+          class="edu-select-chip {{item.selected ? 'active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="toggleUser"
+        >{{item.name}}</view>
+      </view>
+
+      <view class="edu-sub" style="margin-top:14rpx;font-weight:600;color:#4a6b9a;">角色</view>
+      <view style="display:flex;flex-wrap:wrap;margin-top:8rpx;">
+        <view
+          wx:for="{{roleOptions}}"
+          wx:key="id"
+          class="edu-select-chip {{item.selected ? 'active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="toggleRole"
+        >{{item.name}}</view>
+      </view>
+
+      <view class="edu-sub" style="margin-top:14rpx;font-weight:600;color:#4a6b9a;">年级</view>
+      <view style="display:flex;flex-wrap:wrap;margin-top:8rpx;">
+        <view
+          wx:for="{{gradeOptions}}"
+          wx:key="grade"
+          class="edu-select-chip {{item.selected ? 'active' : ''}}"
+          data-grade="{{item.grade}}"
+          bindtap="toggleGrade"
+        >{{item.name}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{activeKey !== 'payment_enabled'}}" class="edu-card edu-card-pad edu-section">
+      <view class="edu-row">
+        <text class="cuIcon cuIcon-info" style="color:#0081ff;font-size:34rpx;margin-right:12rpx;"></text>
+        <view class="edu-sub" style="flex:1;line-height:1.7;">
+          正式环境由服务端 featureGuard 校验：全局开关关闭时，即使改客户端也无法调用 AI 接口；白名单按用户/角色/年级命中后放行。
+        </view>
+      </view>
+      <view class="cu-btn block line-blue round" style="margin-top:16rpx;" bindtap="goSolve">打开 AI 解题页测试</view>
+    </view>
+  </view>
+</view>

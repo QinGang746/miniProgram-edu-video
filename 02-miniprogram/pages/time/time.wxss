@@ -1,0 +1,243 @@
+.time-hero {
+  padding: 26rpx 28rpx 52rpx;
+  background: linear-gradient(180deg, #ffe7d6 0%, #fff6ef 100%);
+  color: #6b3b16;
+}
+
+.time-hourglass {
+  position: relative;
+  margin-top: 26rpx;
+  padding: 44rpx 20rpx 38rpx;
+  border-radius: 32rpx;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.52);
+  border: 2rpx solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 18rpx 40rpx rgba(200, 120, 50, 0.12);
+  overflow: hidden;
+}
+
+.time-hourglass-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 320rpx;
+  height: 320rpx;
+  margin-left: -160rpx;
+  margin-top: -160rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 170, 90, 0.28), transparent 68%);
+}
+
+.time-hourglass-value {
+  position: relative;
+  z-index: 1;
+  font-size: 64rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+  color: #4a2a12;
+  line-height: 1.1;
+}
+
+.time-hourglass-label {
+  position: relative;
+  z-index: 1;
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  color: #9a6b45;
+}
+
+.time-task-scroll {
+  white-space: nowrap;
+  width: 100%;
+  padding: 12rpx 0;
+}
+
+.time-task-card {
+  display: inline-block;
+  width: 150rpx;
+  margin-right: 14rpx;
+  padding: 18rpx 10rpx 14rpx;
+  border-radius: 20rpx;
+  text-align: center;
+  background: #ffffff;
+  border: 2rpx solid #f1f4f8;
+  box-shadow: 0 6rpx 16rpx rgba(38, 48, 61, 0.04);
+}
+
+.time-task-card.active {
+  border-color: #f39c12;
+  background: #fff8ef;
+  box-shadow: 0 10rpx 24rpx rgba(243, 156, 18, 0.16);
+}
+
+.time-task-card.finished {
+  opacity: 0.5;
+}
+
+.time-task-icon {
+  width: 58rpx;
+  height: 58rpx;
+  margin: 0 auto;
+  border-radius: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 30rpx;
+}
+
+.time-task-minute {
+  margin-top: 10rpx;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #4a2a12;
+}
+
+.time-task-state {
+  margin-top: 4rpx;
+  font-size: 19rpx;
+  color: #a78363;
+}
+
+.time-tip {
+  margin-top: 6rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 14rpx;
+  background: #f7f8fa;
+  color: #6b7686;
+  font-size: 23rpx;
+}
+
+.time-primary-round {
+  height: 88rpx;
+  margin-top: 22rpx;
+  border-radius: 44rpx;
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 700;
+  background: linear-gradient(135deg, #ffb347, #f37b1d);
+  box-shadow: 0 16rpx 32rpx rgba(243, 123, 29, 0.28);
+}
+
+.time-task-list {
+  margin-top: 8rpx;
+}
+
+.time-task-row {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid #f2f5f9;
+}
+
+.time-task-row:last-child {
+  border-bottom: none;
+}
+
+.time-task-row-icon {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 32rpx;
+  margin-right: 18rpx;
+  flex-shrink: 0;
+}
+
+.time-task-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.time-task-row-title {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #26303d;
+}
+
+.time-task-row-desc {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #8799a3;
+}
+
+.time-ledger {
+  margin-top: 8rpx;
+}
+
+.time-ledger-row {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #f2f5f9;
+}
+
+.time-ledger-row:last-child {
+  border-bottom: none;
+}
+
+.time-ledger-icon {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16rpx;
+  font-size: 26rpx;
+}
+
+.time-ledger-icon.earn {
+  background: #eaf8f4;
+  color: #1cbbb4;
+}
+
+.time-ledger-icon.consume {
+  background: #fff4e8;
+  color: #f37b1d;
+}
+
+.time-ledger-amount {
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+.time-ledger-amount.earn {
+  color: #1cbbb4;
+}
+
+.time-ledger-amount.consume {
+  color: #f37b1d;
+}
+
+.time-rule-card {
+  margin-top: 28rpx;
+  padding: 26rpx;
+  border-radius: 22rpx;
+  background: #fffaf3;
+  border: 1rpx solid #f7e7cf;
+}
+
+.time-rule-title {
+  font-size: 27rpx;
+  font-weight: 700;
+  color: #8a5a12;
+  margin-bottom: 12rpx;
+}
+
+.time-rule-item {
+  font-size: 23rpx;
+  line-height: 1.75;
+  color: #8a6a45;
+}
+
+.time-demo-link {
+  margin-top: 16rpx;
+  text-align: center;
+  font-size: 21rpx;
+  color: #b08a63;
+  text-decoration: underline;
+}

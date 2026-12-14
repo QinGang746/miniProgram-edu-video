@@ -1,0 +1,9 @@
+{
+  "desc": "微课学堂静态 UI 原型",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}

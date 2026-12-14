@@ -1,0 +1,12 @@
+<view class="edu-tabbar">
+  <view
+    wx:for="{{list}}"
+    wx:key="pagePath"
+    class="edu-tabbar-item {{selected === index ? 'active' : ''}}"
+    data-index="{{index}}"
+    bindtap="switchTab"
+  >
+    <text class="cuIcon {{item.icon}} edu-tabbar-icon"></text>
+    <view class="edu-tabbar-text">{{item.text}}</view>
+  </view>
+</view>

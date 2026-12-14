@@ -1,0 +1,105 @@
+<!-- 通用卡片模板：页面 import 后使用 -->
+<template name="videoCard">
+  <view class="edu-video-card" bindtap="goVideo" data-id="{{item.id}}">
+    <view class="edu-cover {{item.coverClass}}">
+      <text class="cuIcon {{item.icon}} edu-cover-icon"></text>
+      <view class="edu-cover-subject">{{item.subjectName}}</view>
+      <view wx:if="{{item.accessText}}" class="edu-access {{item.accessClass}}">{{item.accessText}}</view>
+      <view wx:if="{{item.durationText}}" class="edu-duration">{{item.durationText}}</view>
+      <view wx:if="{{item.locked}}" class="edu-lock-mask">
+        <text class="cuIcon cuIcon-lock"></text>
+        <view class="edu-lock-text">未解锁</view>
+      </view>
+      <view wx:if="{{item.progress > 0}}" class="edu-progress">
+        <view class="edu-progress-inner" style="width:{{item.progress}}%"></view>
+      </view>
+    </view>
+    <view class="edu-video-info">
+      <view class="edu-video-title edu-ellipsis-2">{{item.title}}</view>
+      <view class="edu-video-meta">
+        <text class="cuIcon cuIcon-profile"></text>
+        <text>{{item.teacherName}}</text>
+        <text class="edu-dot">·</text>
+        <text>{{item.views}} 次播放</text>
+      </view>
+    </view>
+  </view>
+</template>
+
+<template name="videoRow">
+  <view class="edu-row" bindtap="goVideo" data-id="{{item.id}}" style="padding:20rpx 0;">
+    <view class="edu-inline-cover {{item.coverClass}}">
+      <text class="cuIcon {{item.icon}}"></text>
+      <view wx:if="{{item.accessText}}" class="edu-access {{item.accessClass}}">{{item.accessText}}</view>
+      <view wx:if="{{item.locked}}" class="edu-lock-mask">
+        <text class="cuIcon cuIcon-lock"></text>
+      </view>
+      <view wx:if="{{item.progress > 0}}" class="edu-progress">
+        <view class="edu-progress-inner" style="width:{{item.progress}}%"></view>
+      </view>
+    </view>
+    <view class="edu-flex1">
+      <view class="edu-video-title edu-ellipsis-2">{{item.title}}</view>
+      <view class="edu-video-meta">
+        <text>{{item.teacherName}}</text>
+        <text class="edu-dot">·</text>
+        <text>{{item.durationText}}</text>
+      </view>
+    </view>
+  </view>
+</template>
+
+<template name="classCard">
+  <view class="edu-class-card" bindtap="goClass" data-id="{{item.id}}">
+    <view class="edu-class-avatar {{item.coverClass}}">{{item.shortName}}</view>
+    <view class="edu-class-main">
+      <view class="edu-between">
+        <view class="edu-class-name edu-ellipsis">{{item.name}}</view>
+        <view wx:if="{{showCode}}" class="edu-sub">{{item.inviteCode}}</view>
+      </view>
+      <view class="edu-class-meta">{{item.gradeName}} · {{item.teacherName}} · {{item.memberCount}} 人 · {{item.homeworkCount}} 份作业</view>
+      <view class="edu-class-notice">{{item.notice}}</view>
+    </view>
+    <text class="cuIcon cuIcon-right edu-arrow"></text>
+  </view>
+</template>
+
+<template name="homeworkCard">
+  <view class="edu-hw-card" bindtap="goHomework" data-id="{{item.id}}">
+    <view class="edu-hw-top">
+      <view class="edu-hw-title">{{item.title}}</view>
+      <view class="cu-tag radius {{item.statusClass}}">{{item.statusText}}</view>
+    </view>
+    <view class="edu-hw-meta">{{item.className}} · {{item.teacherName}}</view>
+    <view class="edu-hw-bottom">
+      <text class="cuIcon cuIcon-time"></text>
+      <text>{{item.deadlineText}}</text>
+      <view wx:if="{{item.score}}" class="edu-score">{{item.score}} 分</view>
+    </view>
+  </view>
+</template>
+
+<template name="statCard">
+  <view class="edu-stat-card">
+    <view class="edu-stat-num {{color}}">{{num}}</view>
+    <view class="edu-stat-label">{{label}}</view>
+  </view>
+</template>
+
+<template name="emptyState">
+  <view class="edu-empty">
+    <text class="cuIcon {{icon}}"></text>
+    <view>{{text}}</view>
+  </view>
+</template>
+
+<template name="memberRow">
+  <view class="edu-list-item">
+    <view class="edu-avatar edu-avatar-sm" style="background:{{item.avatarColor}}">{{item.shortName}}</view>
+    <view class="edu-flex1" style="margin-left:20rpx">
+      <view class="edu-list-title">{{item.name}}</view>
+      <view class="edu-list-desc">{{item.role}} · {{item.joinedAt}} 加入</view>
+    </view>
+    <view wx:if="{{showRemove}}" class="cu-btn sm line-orange radius" data-id="{{item.id}}" catchtap="removeMember">移除</view>
+  </view>
+</template>

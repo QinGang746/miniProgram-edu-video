@@ -1,0 +1,106 @@
+<import src="/templates/cards.wxml" />
+
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content" style="color:#26303d;font-weight:600;">班级详情</view>
+</cu-custom>
+
+<view class="edu-page">
+  <view class="edu-hero" style="border-radius:0 0 40rpx 40rpx;padding-bottom:40rpx;">
+    <view class="edu-row">
+      <view class="edu-class-avatar {{classInfo.coverClass}}" style="width:108rpx;height:108rpx;border-radius:32rpx;font-size:42rpx;border:3rpx solid rgba(255,255,255,.35);">
+        {{classInfo.shortName}}
+      </view>
+      <view class="edu-flex1" style="margin-left:20rpx;">
+        <view style="font-size:36rpx;font-weight:700;">{{classInfo.name}}</view>
+        <view class="edu-sub" style="color:rgba(255,255,255,.8);margin-top:8rpx;">
+          {{classInfo.gradeName}} · {{classInfo.teacherName}} · {{classInfo.memberCount}} 位成员 · {{classInfo.homeworkCount}} 份作业
+        </view>
+      </view>
+    </view>
+
+    <view class="edu-card-pad" style="margin-top:24rpx;background:rgba(255,255,255,.14);border-radius:20rpx;padding:20rpx;">
+      <view class="edu-row" style="align-items:flex-start;">
+        <text class="cuIcon cuIcon-noticefill" style="font-size:30rpx;margin-right:12rpx;color:#fbbd08;"></text>
+        <view style="flex:1;font-size:24rpx;line-height:1.65;color:rgba(255,255,255,.9);">{{classInfo.notice}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{canManage}}" class="edu-card-pad" style="margin-top:18rpx;background:#fff;border-radius:20rpx;padding:20rpx;">
+      <view class="edu-between">
+        <view>
+          <view class="edu-sub">班级邀请码</view>
+          <view style="font-size:38rpx;font-weight:700;color:#0081ff;letter-spacing:6rpx;margin-top:4rpx;">{{classInfo.inviteCode}}</view>
+        </view>
+        <view class="cu-btn round sm bg-gradual-blue" bindtap="copyCode">
+          <text class="cuIcon cuIcon-copy" style="margin-right:6rpx;"></text>复制
+        </view>
+      </view>
+      <view class="edu-sub" style="margin-top:10rpx;">把邀请码发给学生，学生在「班级 → 加入班级」输入即可。</view>
+    </view>
+
+    <view wx:if="{{role === 'student'}}" class="edu-row" style="margin-top:18rpx;">
+      <view class="cu-tag radius bg-green">已加入</view>
+      <view class="edu-sub" style="color:rgba(255,255,255,.8);margin-left:12rpx;">你可以查看本班作业并提交</view>
+    </view>
+    <view wx:elif="{{!canManage}}" class="edu-row" style="margin-top:18rpx;">
+      <view class="cu-tag radius" style="background:rgba(255,255,255,.2);color:#fff;">只读查看</view>
+      <view class="edu-sub" style="color:rgba(255,255,255,.8);margin-left:12rpx;">你可以查看班级信息，不能管理</view>
+    </view>
+  </view>
+
+  <view class="edu-container" style="margin-top:-20rpx;">
+    <view class="edu-tabs">
+      <view class="edu-tab {{tab === 'homework' ? 'edu-tab-active' : ''}}" data-tab="homework" bindtap="switchTab">班级作业</view>
+      <view class="edu-tab {{tab === 'members' ? 'edu-tab-active' : ''}}" data-tab="members" bindtap="switchTab">成员 {{memberTotal}}</view>
+    </view>
+
+    <block wx:if="{{tab === 'homework'}}">
+      <view class="edu-between" style="margin:24rpx 0 18rpx;">
+        <view class="edu-section-title">作业列表</view>
+        <view wx:if="{{canManage}}" class="cu-btn round sm bg-gradual-blue" bindtap="goHomeworkEdit">
+          <text class="cuIcon cuIcon-add" style="margin-right:6rpx;"></text>布置作业
+        </view>
+      </view>
+
+      <view wx:if="{{homework.length === 0}}" class="edu-empty">
+        <text class="cuIcon cuIcon-form"></text>
+        <view>本班还没有作业</view>
+      </view>
+
+      <block wx:for="{{homework}}" wx:key="id">
+        <template is="homeworkCard" data="{{item}}" />
+      </block>
+
+      <view wx:if="{{canManage && homework.length}}" class="edu-card edu-card-pad">
+        <view class="edu-sub" style="line-height:1.7;">提示：点击作业可查看详情；在「作业详情 → 查看提交」中可批量查看并批改。</view>
+      </view>
+    </block>
+
+    <block wx:if="{{tab === 'members'}}">
+      <view class="edu-between" style="margin:24rpx 0 18rpx;">
+        <view class="edu-section-title">成员列表</view>
+        <view class="edu-sub">共 {{memberTotal}} 人</view>
+      </view>
+
+      <view class="edu-list">
+        <block wx:for="{{members}}" wx:key="id">
+          <template is="memberRow" data="{{item: item, showRemove: canManage}}" />
+        </block>
+      </view>
+
+      <view wx:if="{{members.length < memberTotal}}" class="edu-empty" style="padding:30rpx 0;">
+        仅展示前 {{members.length}} 位，分页将在接口阶段接入
+      </view>
+
+      <view wx:if="{{canManage}}" class="edu-card edu-card-pad" style="margin-top:8rpx;">
+        <view class="edu-between">
+          <view>
+            <view class="edu-list-title" style="font-weight:600;">班级管理</view>
+            <view class="edu-list-desc">归档后不再接受新成员，历史数据保留</view>
+          </view>
+          <view class="cu-btn round sm line-orange" bindtap="archiveClass">归档班级</view>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

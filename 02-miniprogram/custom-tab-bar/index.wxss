@@ -1,0 +1,52 @@
+.edu-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  align-items: stretch;
+  height: 112rpx;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #ffffff;
+  box-shadow: 0 -8rpx 30rpx rgba(38, 48, 61, 0.08);
+  box-sizing: content-box;
+}
+
+.edu-tabbar-item {
+  position: relative;
+  flex: 1;
+  height: 112rpx;
+  padding-top: 10rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #8799a3;
+}
+
+.edu-tabbar-icon {
+  display: block;
+  height: 42rpx;
+  line-height: 42rpx;
+  font-family: "cuIcon";
+  font-size: 40rpx;
+}
+
+.edu-tabbar-text {
+  margin-top: 2rpx;
+  font-size: 20rpx;
+  line-height: 22rpx;
+}
+
+.edu-tabbar-item.active {
+  color: #0081ff;
+}
+
+/* TabBar 五个图标的码点，避免组件样式隔离导致图标不显示 */
+.cuIcon-home:before { content: "\e6b8"; }
+.cuIcon-read:before { content: "\e742"; }
+.cuIcon-form:before { content: "\e699"; }
+.cuIcon-friend:before { content: "\e6cc"; }
+.cuIcon-my:before { content: "\e78b"; }

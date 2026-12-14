@@ -1,0 +1,56 @@
+<import src="/templates/cards.wxml" />
+
+<cu-custom bgColor="bg-white" isBack="{{false}}">
+  <view slot="content" style="color:#26303d;font-weight:600;">作业</view>
+</cu-custom>
+
+<view class="edu-page edu-tab-page">
+  <view style="padding:24rpx 28rpx 80rpx;background:linear-gradient(135deg,#0081ff,#1cbbb4);border-radius:0 0 40rpx 40rpx;color:#fff;">
+    <view class="edu-between">
+      <view>
+        <view style="font-size:36rpx;font-weight:700;">{{role === 'teacher' ? '作业管理' : '我的作业'}}</view>
+        <view class="edu-sub" style="color:rgba(255,255,255,.8);margin-top:8rpx;">{{summary}}</view>
+      </view>
+      <text class="cuIcon cuIcon-form" style="font-size:80rpx;color:rgba(255,255,255,.22);"></text>
+    </view>
+  </view>
+
+  <view class="edu-container" style="margin-top:-48rpx;position:relative;z-index:2;">
+    <view class="edu-tabs">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="edu-tab {{filter === item.key ? 'edu-tab-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="selectFilter"
+      >
+        {{item.name}}
+      </view>
+    </view>
+
+    <view class="edu-section">
+      <view wx:if="{{role === 'teacher' && !isPending}}" class="edu-between" style="margin-bottom:18rpx;">
+        <view class="edu-sub">共 {{list.length}} 份作业</view>
+        <view class="cu-btn round sm bg-gradual-blue" bindtap="goHomeworkEdit">
+          <text class="cuIcon cuIcon-add" style="margin-right:6rpx;"></text>布置作业
+        </view>
+      </view>
+
+      <view wx:if="{{list.length === 0}}" class="edu-empty">
+        <text class="cuIcon cuIcon-form"></text>
+        <view>{{isPending ? '老师资料审核中' : role === 'teacher' ? '还没有布置作业' : '暂无作业'}}</view>
+        <view wx:if="{{isPending}}" class="edu-sub" style="margin-top:10rpx;">管理员审核通过后即可布置作业</view>
+        <view wx:elif="{{role === 'teacher'}}" class="cu-btn round bg-gradual-blue margin-top" bindtap="goHomeworkEdit">去布置作业</view>
+        <view wx:else class="cu-btn round line-blue margin-top" bindtap="goClass">去加入班级</view>
+      </view>
+
+      <block wx:for="{{list}}" wx:key="id">
+        <template is="homeworkCard" data="{{item}}" />
+      </block>
+    </view>
+  </view>
+
+  <view wx:if="{{role === 'teacher' && !isPending}}" class="edu-fab" bindtap="goHomeworkEdit">
+    <text class="cuIcon cuIcon-add"></text>
+  </view>
+</view>

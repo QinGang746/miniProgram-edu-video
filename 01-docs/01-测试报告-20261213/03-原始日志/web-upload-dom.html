@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>微课学堂 · 电脑上传</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">微</div>
+      <div>
+        <h1>微课学堂</h1>
+        <p>电脑上传 · 大视频更稳定</p>
+      </div>
+    </div>
+    <span class="badge">接口已接入</span>
+  </header>
+
+  <main class="wrap">
+    <section id="code-panel" class="card code-card">
+      <div class="step">STEP 1</div>
+      <h2>输入小程序生成的上传码</h2>
+      <p class="muted">在小程序「上传视频 → 电脑上传」中获取 6 位上传码，10 分钟内有效。</p>
+
+      <div class="code-row">
+        <input id="code" maxlength="6" inputmode="numeric" placeholder="······" autocomplete="one-time-code">
+        <button id="verify" class="primary">验证并进入</button>
+      </div>
+      <p id="code-error" class="error"></p>
+      <p class="hint">上传码由小程序「上传视频 → 电脑上传」生成，10 分钟内有效且只能使用一次。</p>
+    </section>
+
+    <section id="upload-panel" class="card upload-card hidden">
+      <div class="panel-head">
+        <div>
+          <div class="step">STEP 2</div>
+          <h2>上传教学视频</h2>
+          <p class="muted">上传码 <strong id="used-code">------</strong> 已验证 · <span id="teacher-name">老师</span></p>
+        </div>
+        <button id="logout" class="ghost">重新输入</button>
+      </div>
+
+      <div class="form-grid">
+        <label>
+          所属年级
+          <select id="grade"></select>
+        </label>
+        <label>
+          观看权限
+          <select id="access">
+            <option value="0">免费</option>
+            <option value="1">VIP 可看</option>
+            <option value="2">系列课程</option>
+            <option value="3">单个视频</option>
+          </select>
+        </label>
+        <label>
+          所属学科
+          <select id="subject"></select>
+        </label>
+        <label class="full">
+          所属课程
+          <select id="course"></select>
+        </label>
+        <label class="full">
+          视频标题
+          <input id="title" placeholder="例如：一次函数的概念">
+        </label>
+        <label id="price-wrap" class="full hidden">
+          价格（元）
+          <input id="price" type="number" min="0" step="0.1" placeholder="例如 99">
+        </label>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <div class="cloud">↑</div>
+        <p><strong>拖拽视频到这里</strong>，或 <span>点击选择文件</span></p>
+        <p class="muted small">推荐 MP4（H.264 + AAC），单个视频最大 500MB</p>
+        <input id="file" type="file" accept="video/*" hidden="">
+      </div>
+
+      <div id="file-info" class="file-info hidden">
+        <div class="file-icon">▶</div>
+        <div class="file-meta">
+          <strong id="file-name"></strong>
+          <span id="file-size"></span>
+        </div>
+        <button id="remove-file" class="ghost">移除</button>
+      </div>
+
+      <div id="progress-wrap" class="progress-wrap hidden">
+        <div class="progress-top">
+          <span id="progress-label">准备上传…</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="bar"><div id="bar-fill"></div></div>
+        <p class="muted small">浏览器按 5MB 分片上传，失败会保留已上传分片。</p>
+      </div>
+
+      <p id="upload-error" class="error"></p>
+      <button id="upload" class="primary wide" disabled="">开始上传</button>
+
+      <div id="success" class="success hidden">
+        <div class="check">✓</div>
+        <div>
+          <strong>视频已上传为草稿</strong>
+          <p>请回到小程序「我的视频」确认信息并上架。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>微课学堂 · 电脑上传 · 2026-12-13</footer>
+
+  <script src="app.js"></script>
+
+
+</body></html>

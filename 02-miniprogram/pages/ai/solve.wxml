@@ -1,0 +1,69 @@
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content" style="color:#26303d;font-weight:600;">AI 解题</view>
+</cu-custom>
+
+<view class="ai-page">
+  <view class="ai-hero">
+    <view class="ai-hero-row">
+      <view class="ai-avatar">AI</view>
+      <view class="edu-flex1">
+        <view class="ai-title">AI 学习助手</view>
+        <view class="ai-sub">上传题目图片或输入文字，获取解题思路</view>
+      </view>
+      <view class="ai-badge">AI</view>
+    </view>
+  </view>
+
+  <scroll-view scroll-y class="ai-chat" scroll-into-view="{{scrollIntoView}}" scroll-with-animation>
+    <view wx:for="{{messages}}" wx:key="id" class="ai-msg {{item.role === 'user' ? 'ai-msg-user' : ''}}">
+      <view wx:if="{{item.role === 'ai'}}" class="ai-avatar ai-avatar-sm">AI</view>
+      <view class="ai-bubble-wrap">
+        <view class="ai-bubble {{item.role === 'user' ? 'ai-bubble-user' : ''}}">
+          <image wx:if="{{item.image}}" src="{{item.image}}" mode="widthFix" class="ai-msg-image" data-src="{{item.image}}" bindtap="previewImage"></image>
+          <text wx:if="{{item.text}}" class="ai-text">{{item.text}}</text>
+        </view>
+        <view class="ai-time">{{item.time}}</view>
+      </view>
+      <view wx:if="{{item.role === 'user'}}" class="ai-avatar ai-avatar-sm user">{{item.name}}</view>
+    </view>
+
+    <view wx:if="{{thinking}}" class="ai-msg">
+      <view class="ai-avatar ai-avatar-sm">AI</view>
+      <view class="ai-bubble ai-thinking">
+        <view class="ai-dot"></view>
+        <view class="ai-dot"></view>
+        <view class="ai-dot"></view>
+      </view>
+    </view>
+
+    <view class="ai-quick">
+      <view wx:for="{{quickQuestions}}" wx:key="*this" class="ai-quick-item" data-text="{{item}}" bindtap="useQuick">{{item}}</view>
+    </view>
+    <view id="chat-bottom" style="height: 20rpx;"></view>
+  </scroll-view>
+
+  <view class="ai-input-bar">
+    <view wx:if="{{imagePath}}" class="ai-preview">
+      <image src="{{imagePath}}" mode="aspectFill"></image>
+      <view class="ai-preview-close" bindtap="removeImage">×</view>
+    </view>
+    <view class="ai-input-row">
+      <view class="ai-camera" bindtap="chooseImage">
+        <text class="cuIcon cuIcon-camera"></text>
+      </view>
+      <input
+        class="ai-input"
+        placeholder="输入题目或描述你的问题…"
+        placeholder-class="edu-placeholder"
+        value="{{inputText}}"
+        bindinput="onInput"
+        confirm-type="send"
+        bindconfirm="send"
+      />
+      <view class="ai-send {{inputText || imagePath ? 'active' : ''}}" bindtap="send">
+        <text class="cuIcon cuIcon-forward"></text>
+      </view>
+    </view>
+    <view class="ai-disclaimer">AI 生成内容仅供参考，请结合课本与老师讲解判断。</view>
+  </view>
+</view>

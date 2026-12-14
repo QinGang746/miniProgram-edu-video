@@ -1,0 +1,112 @@
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content" style="color:#26303d;font-weight:600;">提交与批改</view>
+</cu-custom>
+
+<view class="edu-page" style="padding-bottom:60rpx;">
+  <view style="padding:24rpx 28rpx 44rpx;background:linear-gradient(135deg,#0081ff,#1cbbb4);color:#fff;border-radius:0 0 40rpx 40rpx;">
+    <view style="font-size:34rpx;font-weight:700;">{{homework.title}}</view>
+    <view class="edu-sub" style="color:rgba(255,255,255,.82);margin-top:8rpx;">{{homework.className}} · {{homework.deadlineText}}</view>
+    <view class="edu-row" style="margin-top:22rpx;">
+      <view style="flex:1;text-align:center;">
+        <view style="font-size:36rpx;font-weight:700;">{{stats.submitted}}/{{homework.totalCount}}</view>
+        <view class="edu-sub" style="color:rgba(255,255,255,.75);">已提交</view>
+      </view>
+      <view style="flex:1;text-align:center;">
+        <view style="font-size:36rpx;font-weight:700;color:#ffd88a;">{{stats.pending}}</view>
+        <view class="edu-sub" style="color:rgba(255,255,255,.75);">待批改</view>
+      </view>
+      <view style="flex:1;text-align:center;">
+        <view style="font-size:36rpx;font-weight:700;">{{stats.graded}}</view>
+        <view class="edu-sub" style="color:rgba(255,255,255,.75);">已批改</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="edu-container" style="margin-top:-20rpx;">
+    <view class="edu-tabs">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="edu-tab {{filter === item.key ? 'edu-tab-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="selectFilter"
+      >{{item.name}}</view>
+    </view>
+
+    <view class="edu-section">
+      <view wx:if="{{list.length === 0}}" class="edu-empty">
+        <text class="cuIcon cuIcon-roundcheck"></text>
+        <view>这个分类下没有提交</view>
+      </view>
+
+      <view wx:for="{{list}}" wx:key="id" class="edu-card edu-card-pad" style="margin-bottom:20rpx;">
+        <view class="edu-between">
+          <view class="edu-row">
+            <view class="edu-avatar" style="background:{{item.avatarColor}};">{{item.studentShort}}</view>
+            <view style="margin-left:16rpx;">
+              <view class="edu-list-title" style="font-weight:600;">{{item.studentName}}</view>
+              <view class="edu-list-desc">{{item.submittedAt}} 提交</view>
+            </view>
+          </view>
+          <view class="cu-tag radius {{item.status === 1 ? 'bg-green' : 'bg-orange'}}">
+            {{item.status === 1 ? '已批改' : '待批改'}}
+          </view>
+        </view>
+
+        <view style="margin-top:16rpx;font-size:26rpx;line-height:1.7;color:#4f5b6b;">{{item.content}}</view>
+
+        <view wx:if="{{item.imageList.length}}" class="edu-img-grid" style="margin-top:12rpx;">
+          <view wx:for="{{item.imageList}}" wx:key="*this" class="edu-img-item" bindtap="previewImages">
+            <text class="cuIcon cuIcon-pic"></text>
+          </view>
+        </view>
+
+        <view wx:if="{{item.status === 1}}" class="edu-row" style="margin-top:16rpx;padding-top:16rpx;border-top:1rpx solid #f0f3f8;">
+          <view class="edu-score" style="margin-left:0;font-size:34rpx;">{{item.score}} 分</view>
+          <view class="edu-sub" style="flex:1;margin-left:16rpx;">{{item.comment}}</view>
+          <view class="cu-btn round sm line-blue" data-index="{{index}}" bindtap="openGrade">修改</view>
+        </view>
+
+        <view wx:if="{{item.status === 0}}" class="edu-row" style="margin-top:18rpx;">
+          <view wx:if="{{aiGradingEnabled}}" class="cu-btn round line-blue" style="margin-right:12rpx;" data-index="{{index}}" bindtap="aiGrade">
+            <text class="cuIcon cuIcon-magic" style="margin-right:6rpx;"></text>AI 批改
+          </view>
+          <view class="cu-btn bg-gradual-blue round" style="flex:1;" data-index="{{index}}" bindtap="openGrade">批改这份作业</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 批改弹层 -->
+  <view class="cu-modal {{modalVisible ? 'show' : ''}}">
+    <view class="cu-dialog">
+      <view class="cu-bar bg-white justify-end">
+        <view class="content">批改作业</view>
+        <view class="action" bindtap="closeGrade">
+          <text class="cuIcon cuIcon-close text-gray"></text>
+        </view>
+      </view>
+      <view class="padding-xl">
+        <view class="edu-sub" style="margin-bottom:10rpx;">分数（0~100）</view>
+        <view class="edu-modal-score">
+          <input type="digit" value="{{gradeScore}}" bindinput="onScoreInput" placeholder="--" />
+          <text>分</text>
+        </view>
+        <view class="edu-sub" style="margin-bottom:10rpx;">评语</view>
+        <textarea
+          class="edu-textarea"
+          style="min-height:160rpx;background:#f7f9fc;border-radius:16rpx;padding:18rpx;"
+          placeholder="写给学生的评语…"
+          placeholder-class="edu-placeholder"
+          maxlength="500"
+          value="{{gradeComment}}"
+          bindinput="onCommentInput"
+        />
+      </view>
+      <view class="cu-bar bg-white">
+        <view class="action margin-0 flex-sub text-grey" bindtap="closeGrade">取消</view>
+        <view class="action margin-0 flex-sub text-green solid-left" bindtap="submitGrade">保存批改</view>
+      </view>
+    </view>
+  </view>
+</view>

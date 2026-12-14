@@ -1,0 +1,16 @@
+# 05-工具集 本地生成物 / 敏感文件
+# 微信参数.local.json 含 AppSecret，禁止提交
+微信参数.local.json
+**/微信参数.local.json
+
+# SSH 公钥文档由脚本生成，可随时重建
+SSH公钥-复制到服务器.txt
+
+# 本地日志 / 临时文件
+*.log
+*.tmp
+
+# 本地环境变量（如果以后在工具目录放 .env）
+.env
+.env.*
+!.env.example

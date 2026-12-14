@@ -1,0 +1,28 @@
+ok pages/index/index student 
+ok pages/course/list student 
+ok pages/course/detail student {"id":"101"}
+ok pages/video/play student {"id":"202"}
+ok pages/video/play student {"id":"201"}
+ok pages/homework/list student 
+ok pages/homework/detail student {"id":"601"}
+ok pages/homework/submit student {"id":"601"}
+ok pages/class/list student 
+ok pages/class/detail student {"id":"501"}
+ok pages/class/join student 
+ok pages/my/index student 
+ok pages/my/history student 
+ok pages/my/purchases student 
+ok pages/plan/plan student 
+ok pages/time/time student 
+ok pages/vip/vip student 
+ok pages/ai/solve student {}
+ok pages/register/register student {"first":"1"}
+ok pages/teacher/upload teacher {}
+ok pages/teacher/videos teacher 
+ok pages/teacher/homework-edit teacher {}
+ok pages/teacher/submissions teacher {"homeworkId":"601"}
+ok pages/class/create teacher {}
+ok pages/admin/review admin {}
+ok pages/admin/features admin {}
+
+OK: 26 page entries loaded without runtime exceptions

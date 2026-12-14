@@ -1,0 +1,91 @@
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content" style="color:#26303d;font-weight:600;">{{editing ? '编辑作业' : '布置作业'}}</view>
+</cu-custom>
+
+<view class="edu-page" style="padding-bottom:180rpx;">
+  <view style="padding:24rpx 28rpx 40rpx;background:linear-gradient(135deg,#0081ff,#1cbbb4);color:#fff;border-radius:0 0 40rpx 40rpx;">
+    <view style="font-size:36rpx;font-weight:700;">{{editing ? '修改作业内容' : '给班级布置作业'}}</view>
+    <view class="edu-sub" style="color:rgba(255,255,255,.82);margin-top:8rpx;">只有所选班级的学生能看到并提交这份作业。</view>
+  </view>
+
+  <view class="edu-container" style="margin-top:-16rpx;">
+    <view class="edu-card edu-card-pad">
+      <view class="edu-section-title">基本信息</view>
+
+      <view class="edu-form-row">
+        <view class="edu-form-label">布置班级</view>
+        <picker class="edu-form-value" range="{{classTitles}}" value="{{classIndex}}" bindchange="onClassChange">
+          <view class="edu-between">
+            <text>{{classTitles[classIndex]}}</text>
+            <text class="cuIcon cuIcon-right edu-muted"></text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="edu-form-row">
+        <view class="edu-form-label">作业标题</view>
+        <input class="edu-input" placeholder="例如：一次函数课后练习" placeholder-class="edu-placeholder" value="{{title}}" bindinput="onTitleInput" />
+      </view>
+
+      <view class="edu-form-row">
+        <view class="edu-form-label">截止时间</view>
+        <view class="edu-form-value edu-row">
+          <picker mode="date" value="{{deadlineDate}}" bindchange="onDateChange">
+            <view class="cu-tag radius bg-blue">{{deadlineDate}}</view>
+          </picker>
+          <picker mode="time" value="{{deadlineTime}}" bindchange="onTimeChange">
+            <view class="cu-tag radius bg-blue margin-left-sm">{{deadlineTime}}</view>
+          </picker>
+        </view>
+      </view>
+    </view>
+
+    <view class="edu-card edu-card-pad edu-section">
+      <view class="edu-section-title">作业要求</view>
+      <textarea
+        class="edu-textarea"
+        style="margin-top:16rpx;"
+        placeholder="写清题目范围、提交方式、注意事项…"
+        placeholder-class="edu-placeholder"
+        maxlength="800"
+        value="{{content}}"
+        bindinput="onContentInput"
+      />
+      <view class="edu-sub" style="text-align:right;">{{content.length}}/800</view>
+    </view>
+
+    <view class="edu-card edu-card-pad edu-section">
+      <view class="edu-between">
+        <view class="edu-section-title">附件图片（可选）</view>
+        <view class="edu-sub">{{images.length}}/9</view>
+      </view>
+      <view class="edu-img-grid" style="margin-top:16rpx;">
+        <view wx:for="{{images}}" wx:key="*this" class="edu-img-item">
+          <image src="{{item}}" mode="aspectFill" />
+          <view
+            style="position:absolute;right:6rpx;top:6rpx;width:40rpx;height:40rpx;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22rpx;z-index:2;"
+            data-index="{{index}}"
+            catchtap="removeImage"
+          >×</view>
+        </view>
+        <view wx:if="{{images.length < 9}}" class="edu-img-item edu-img-add" bindtap="chooseImage">
+          <text class="cuIcon cuIcon-cameraadd"></text>
+        </view>
+      </view>
+      <view class="edu-sub" style="margin-top:12rpx;">可上传题目截图、范文或参考资料。</view>
+    </view>
+
+    <view class="edu-card edu-card-pad edu-section">
+      <view class="edu-row">
+        <text class="cuIcon cuIcon-info" style="color:#0081ff;font-size:34rpx;margin-right:12rpx;"></text>
+        <view class="edu-sub" style="flex:1;line-height:1.7;">发布后该班学生会在「作业」Tab 看到；截止后不能再提交，你可以随时修改截止时间重新开放。</view>
+      </view>
+    </view>
+  </view>
+
+  <view style="position:fixed;left:0;right:0;bottom:0;padding:18rpx 28rpx calc(18rpx + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -8rpx 24rpx rgba(38,48,61,.08);z-index:20;">
+    <view class="cu-btn block bg-gradual-blue round" style="height:88rpx;" bindtap="publish">
+      {{submitting ? '处理中…' : editing ? '保存修改' : '发布作业'}}
+    </view>
+  </view>
+</view>
