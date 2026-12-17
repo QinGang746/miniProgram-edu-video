@@ -1,0 +1,590 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>模式与权限测试报告</title>
+<style>
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f3f6fb;color:#1f2937;margin:0;padding:28px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:20px;margin:30px 0 10px}h3{font-size:16px;margin:18px 0 8px;color:#334155}
+.card{background:#fff;border-radius:14px;padding:20px 24px;box-shadow:0 6px 22px rgba(15,23,42,.07);margin-bottom:18px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;margin-left:8px}
+.badge.ok{background:#dcfce7;color:#166534}.badge.bad{background:#fee2e2;color:#991b1b}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;margin-bottom:12px;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid #eef2f7;text-align:left;vertical-align:top}
+th{background:#f8fafc;color:#475569}
+tr.fail td{background:#fff1f2}td.detail{color:#64748b;word-break:break-all;max-width:520px}
+.summary div{margin:6px 0}.muted{color:#64748b;font-size:13px}code{background:#eef4ff;padding:1px 5px;border-radius:4px}
+ul{margin:6px 0 6px 20px}li{margin:4px 0;font-size:14px}
+</style></head><body><div class="wrap">
+<h1>微课学堂 · 模式切换与权限隔离测试报告</h1>
+<div class="card summary">
+<div class="muted">测试日期：2026-12-15 ｜ 环境：本地 Windows + MySQL 8.4.13 + Node 25 + 本地 API http://127.0.0.1:3100 ｜ 数据库：weChat_edu（已执行 edu-01/02/03）</div>
+<div><b>总体结果：</b>API 权限矩阵 57/57 通过；小程序模式前端 55/55 通过；H5 模式 25/25 通过。共 137 项，全部通过。</div>
+<div class="muted">基线回归（同环境前序执行）：smoke 16/16、edge-check 18/18、demo-check 7/7 通过。</div>
+</div>
+<div class="card">
+<h2>一、角色与模式矩阵</h2>
+<table><thead><tr><th>真实账号</th><th>可选模式</th><th>默认模式</th><th>页面视角</th><th>可用能力</th></tr></thead><tbody>
+<tr><td>学生 role=1</td><td>学习模式</td><td>学习模式</td><td>学生</td><td>看课学习、进度、学习计划、阅读时长、加入班级、提交作业、购买/VIP（按开关）</td></tr>
+<tr><td>老师 role=2（审核通过）</td><td>学习模式 / 老师模式</td><td>老师模式</td><td>学习→学生；老师→老师</td><td>学习模式同学生（自己的视频 owner 免费，其他老师视频按 VIP/时长/购买规则）；老师模式可建课、上传视频、建班、布置/批改作业</td></tr>
+<tr><td>待审核老师 role=2 audit≠2</td><td>学习模式 / 老师模式</td><td>老师模式</td><td>学习→学生；老师→审核提示</td><td>仅学习浏览；老师写操作被 403 拦截，统计返回全 0 占位</td></tr>
+<tr><td>管理员 role=9</td><td>学习模式 / 老师模式 / 管理员模式</td><td>管理员模式</td><td>学习→学生；老师→老师；管理→管理员</td><td>全站视频免费（owner）；老师模式可执行老师操作且仅管理自己创建的数据；管理员模式可审核老师、查看平台统计/班级/作业</td></tr>
+</tbody></table>
+</div>
+<div class="card">
+<h2>二、发现与修复</h2>
+<h3>D1 前端模式展示越界（已修复）</h3>
+<ul>
+<li>视频详情页：老师/管理员在「学习模式」下仍因 <code>isOwner</code> 显示「老师管理 / 上传视频」卡片（用户反馈场景，复现为真实缺陷）。修复：新增 <code>showManage</code>，仅 <code>viewRole==='teacher'</code> 显示管理入口与「老师/管理员」标签。</li>
+<li>课程详情页：老师管理卡片原写死 <code>role==='teacher' &amp;&amp; course.teacherId===2</code>，学习模式仍可见且管理员自己课程不可管理。修复：按 <code>viewRole==='teacher' &amp;&amp; 课程归属本人</code> 判定。</li>
+<li>老师管理页面直达：上传/建班/我的视频/布置作业/批改等页面未按模式守卫，学习模式可直达上传页。修复：<code>utils/guard.js</code> 增加模式校验，仅老师模式可进入；上传页补充守卫调用。</li>
+<li>管理员页面直达：老师审核页/功能开关页未按模式限制。修复：仅管理员模式可进入；H5 顶栏「管理」与 <code>#/admin</code> 同样仅管理员模式可用。</li>
+<li>班级/作业：学习模式下老师/管理员不显示「加入班级」「提交作业」入口；直接进入加入班级、提交作业页被拦截（真实学生账号才可操作）。</li>
+</ul>
+<h3>D2 H5 viewRole 映射缺陷（测试中发现并已修复）</h3>
+<ul><li>H5 <code>viewRole()</code> 对老师默认模式 <code>work</code> 误返回 <code>admin</code>，导致老师模式首页/作业页标题与入口异常；已修复为 <code>manage</code> 才返回 <code>admin</code>，其余返回 <code>teacher</code>。</li></ul>
+<h3>未发现后端接口越权</h3>
+<ul>
+<li>查看模式（mode）仅是客户端本地展示状态，不随接口提交；JWT 只含 <code>uid</code>/<code>scope</code>，服务端每次按数据库真实 role 判定。</li>
+<li>学生无法调用课程/班级/作业/上传/老师工作台/管理后台写接口；老师无法调用管理接口或修改他人数据；待审核老师写操作被拒；管理员不能充当学生加入班级/提交作业。</li>
+<li>说明：管理员作为 owner 可看未上架视频、所有付费/VIP/系列视频，属于既有设计；管理员在老师模式建班/布置作业归属管理员本人，不能修改其他老师的班级。</li>
+</ul>
+</div>
+<div class="card"><h2>三、API 角色权限矩阵测试 <span class="badge ok">57/57 通过</span></h2><h3>登录</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>学生/老师/待审核老师/管理员 dev-login</td><td class="detail"></td></tr></tbody></table><h3>学生</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>浏览课程/视频列表</td><td class="detail">{"code":0,"msg":"ok","data":[{"id":3038,"courseId":2015,"courseTitle":"英语 · 高中语法","subjectId":3,"subjectName":"英语","subjectCode":"english","teacherId":1103,"teacherName":"孙英语","grade":10,"gradeName":"高一","accessType":3,"title":"高中语法 · 课后巩固","description":"演示视频：高中语法 · 课后巩固","coverUrl":"/static/edu/co</td></tr><tr class="pass"><td>✔ 通过</td><td>学习记录写入</td><td class="detail">{"code":0,"msg":"ok","data":{"videoId":201,"progress":680,"duration":1080,"finished":false}}</td></tr><tr class="pass"><td>✔ 通过</td><td>阅读时长账户</td><td class="detail">{"code":0,"msg":"ok","data":{"balanceSeconds":7223,"totalEarned":9000,"totalConsumed":1777,"isVip":true,"vipExpireAt":"2027-03-15 13:20:03"}}</td></tr><tr class="pass"><td>✔ 通过</td><td>学习计划查询</td><td class="detail">{"code":0,"msg":"ok","data":{"plan":{"id":2,"subjectId":2,"subjectName":"数学","grade":8,"targetScore":95,"targetDate":"2027-06-01","dailyMinutes":60,"weeklyVideos":6,"status":1},"progress":{"currentScore":91,"targetScore":95,"scorePercent":96,"weeklyVideosDone":2,"weeklyVideos":6,"weeklyMinutes":23,"</td></tr><tr class="pass"><td>✔ 通过</td><td>不能创建课程</td><td class="detail">{"status":403,"body":{"code":403,"msg":"仅老师可操作","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能创建班级</td><td class="detail">{"status":403,"body":{"code":403,"msg":"仅老师可操作","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能布置作业</td><td class="detail">{"status":403,"body":{"code":403,"msg":"仅老师可操作","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能生成上传码</td><td class="detail">{"status":403,"body":{"code":403,"msg":"仅已审核老师可以上传","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能初始化上传</td><td class="detail">{"status":403,"body":{"code":403,"msg":"仅已审核老师可以上传","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能查看老师工作台</td><td class="detail">{"status":403,"body":{"code":403,"msg":"仅老师可操作","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能查看老师统计</td><td class="detail">{"status":403,"body":{"code":403,"msg":"仅老师/管理员可查看","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能访问管理后台统计</td><td class="detail">{"status":403,"body":{"code":403,"msg":"仅管理员可操作","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能访问老师列表</td><td class="detail">{"status":403,"body":{"code":403,"msg":"仅管理员可操作","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能修改功能开关</td><td class="detail">{"status":403,"body":{"code":403,"msg":"仅管理员可操作","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能审核老师</td><td class="detail">{"status":403,"body":{"code":403,"msg":"仅管理员可操作","data":null}}</td></tr></tbody></table><h3>老师</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>查看老师统计</td><td class="detail">{"code":0,"msg":"ok","data":{"videoCount":10,"onlineVideoCount":6,"classCount":4,"homeworkCount":5,"pendingGrade":1,"studentCount":2}}</td></tr><tr class="pass"><td>✔ 通过</td><td>查看我的视频</td><td class="detail">{"code":0,"msg":"ok","data":[{"id":210,"courseId":101,"courseTitle":"初中数学 · 一次函数","subjectId":2,"subjectName":"数学","subjectCode":"math","teacherId":2,"teacherName":"王强老师","grade":8,"gradeName":"八年级","accessType":2,"title":"价格保护 B","description":"","videoUrl":"/static/edu/videos/math/202612/64375410-</td></tr><tr class="pass"><td>✔ 通过</td><td>查看我的课程</td><td class="detail">{"code":0,"msg":"ok","data":[{"id":101,"subjectId":2,"subjectName":"数学","teacherId":2,"teacherName":"王强老师","grade":8,"title":"初中数学 · 一次函数","cover":"","intro":"从概念、图像到实际应用，系统掌握一次函数。","sort":10,"status":1,"videoCount":8,"createdAt":"2026-12-15 13:19:50","updatedAt":"2026-12-15 13:19:50"},{"id":102,"su</td></tr><tr class="pass"><td>✔ 通过</td><td>生成上传码</td><td class="detail">{"code":0,"msg":"ok","data":{"code":"904908","expiresAt":"2026-12-15 13:35:50","webUrl":"http://127.0.0.1:3100/upload"}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能访问管理后台统计</td><td class="detail">{"status":403,"body":{"code":403,"msg":"仅管理员可操作","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能访问老师列表</td><td class="detail">{"status":403,"body":{"code":403,"msg":"仅管理员可操作","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能修改功能开关</td><td class="detail">{"status":403,"body":{"code":403,"msg":"仅管理员可操作","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能审核老师</td><td class="detail">{"status":403,"body":{"code":403,"msg":"仅管理员可操作","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能禁用用户</td><td class="detail">{"status":403,"body":{"code":403,"msg":"仅管理员可操作","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能以学生身份加入班级</td><td class="detail">{"status":403,"body":{"code":403,"msg":"只有学生可以加入班级","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能以学生身份提交作业</td><td class="detail">{"status":403,"body":{"code":403,"msg":"只有学生可以提交作业","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能修改他人班级</td><td class="detail">{"status":403,"body":{"code":403,"msg":"只有群主可以修改班级","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能操作他人视频</td><td class="detail">{"status":403,"body":{"code":403,"msg":"只能操作自己的视频","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能删除他人视频</td><td class="detail">{"status":403,"body":{"code":403,"msg":"只能操作自己的视频","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能批改他人作业提交</td><td class="detail">{"status":403,"body":{"code":403,"msg":"只能批改自己作业的提交","data":null}}</td></tr></tbody></table><h3>老师-视频权益</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>自己的 VIP 视频按 owner 放行</td><td class="detail">{"code":0,"msg":"ok","data":{"accessType":2,"accessText":"系列","accessClass":"bg-purple","owner":true,"isVip":false,"locked":false,"allowed":true,"timeRequired":false,"vipExempt":false,"reason":"老师/管理员可直接观看","product":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>其他老师的 VIP 视频需 VIP 或阅读时长（非 owner）</td><td class="detail">{"code":0,"msg":"ok","data":{"accessType":1,"accessText":"VIP","accessClass":"bg-orange","owner":false,"isVip":false,"locked":true,"allowed":false,"timeRequired":true,"vipExempt":false,"balance":0,"reason":"VIP 视频需要阅读时长","product":null,"cta":"去领阅读时长"}}</td></tr><tr class="pass"><td>✔ 通过</td><td>其他老师的系列视频未购买时锁定</td><td class="detail">{"code":0,"msg":"ok","data":{"accessType":2,"accessText":"系列","accessClass":"bg-purple","owner":false,"isVip":false,"locked":true,"allowed":false,"timeRequired":false,"vipExempt":false,"reason":"需购买系列课程","product":{"id":4001,"type":2,"refId":2001,"title":"语文 · 拼音王国（系列）","price":99,"originalPrice":19</td></tr><tr class="pass"><td>✔ 通过</td><td>自己的系列视频免费（owner）</td><td class="detail">{"code":0,"msg":"ok","data":{"accessType":2,"accessText":"系列","accessClass":"bg-purple","owner":true,"isVip":false,"locked":false,"allowed":true,"timeRequired":false,"vipExempt":false,"reason":"老师/管理员可直接观看","product":null}}</td></tr></tbody></table><h3>待审核老师</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>不能查看老师视频</td><td class="detail">{"status":403,"body":{"code":403,"msg":"老师资料未通过审核","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>老师统计不泄露数据（返回全 0 占位）</td><td class="detail">{"code":0,"msg":"ok","data":{"videoCount":0,"onlineVideoCount":0,"classCount":0,"homeworkCount":0,"pendingGrade":0,"studentCount":0}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能生成上传码</td><td class="detail">{"status":403,"body":{"code":403,"msg":"仅已审核老师可以上传","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能创建班级</td><td class="detail">{"status":403,"body":{"code":403,"msg":"老师资料未通过审核","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能布置作业</td><td class="detail">{"status":403,"body":{"code":403,"msg":"老师资料未通过审核","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>可浏览公开视频</td><td class="detail">{"code":0,"msg":"ok","data":[{"id":3038,"courseId":2015,"courseTitle":"英语 · 高中语法","subjectId":3,"subjectName":"英语","subjectCode":"english","teacherId":1103,"teacherName":"孙英语","grade":10,"gradeName":"高一","accessType":3,"title":"高中语法 · 课后巩固","description":"演示视频：高中语法 · 课后巩固","coverUrl":"/static/edu/co</td></tr></tbody></table><h3>管理员</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>平台统计</td><td class="detail">{"code":0,"msg":"ok","data":{"userCount":52,"teacherCount":7,"pendingTeacher":2,"videoCount":43,"classCount":12}}</td></tr><tr class="pass"><td>✔ 通过</td><td>老师列表</td><td class="detail">{"code":0,"msg":"ok","data":{"list":[{"id":1101,"nickname":"赵语文","avatar":"","role":2,"roleKey":"teacher","realName":"赵语文","subjectId":1,"bio":"赵语文老师 · demo 账号","grade":null,"vipExpireAt":"","auditStatus":2,"auditRemark":"","profileCompleted":true,"status":1,"createdAt":"2026-12-15 13:20:33","subjec</td></tr><tr class="pass"><td>✔ 通过</td><td>老师工作台统计</td><td class="detail">{"code":0,"msg":"ok","data":{"videoCount":0,"onlineVideoCount":0,"classCount":0,"homeworkCount":0,"pendingGrade":0,"studentCount":0}}</td></tr><tr class="pass"><td>✔ 通过</td><td>管理员老师模式-我的课程</td><td class="detail">{"code":0,"msg":"ok","data":[]}</td></tr><tr class="pass"><td>✔ 通过</td><td>管理员老师模式-我的视频</td><td class="detail">{"code":0,"msg":"ok","data":[]}</td></tr><tr class="pass"><td>✔ 通过</td><td>生成上传码（老师能力）</td><td class="detail">{"code":0,"msg":"ok","data":{"code":"385751","expiresAt":"2026-12-15 13:35:50","webUrl":"http://127.0.0.1:3100/upload"}}</td></tr><tr class="pass"><td>✔ 通过</td><td>管理员创建课程（跨年级）</td><td class="detail">{"code":0,"msg":"ok","data":{"id":2018,"subjectId":1,"subjectName":"语文","teacherId":9,"teacherName":"平台管理员","grade":5,"title":"模式测试课程","cover":"","intro":"test","sort":0,"status":1,"videoCount":0,"createdAt":"2026-12-15 13:25:50","updatedAt":"2026-12-15 13:25:50"}}</td></tr><tr class="pass"><td>✔ 通过</td><td>管理员创建班级</td><td class="detail">{"code":0,"msg":"ok","data":{"id":5011,"inviteCode":"HYHCHB"}}</td></tr><tr class="pass"><td>✔ 通过</td><td>管理员布置作业</td><td class="detail">{"code":0,"msg":"ok","data":{"id":6086,"classId":5011,"className":"模式测试班级","teacherId":9,"teacherName":"平台管理员","subjectId":1,"subjectName":"语文","courseId":null,"title":"模式测试作业","content":"test","attachments":[],"deadline":null,"status":1,"createdAt":"2026-12-15 13:25:51","updatedAt":"2026-12-15 13:2</td></tr><tr class="pass"><td>✔ 通过</td><td>管理员老师统计包含自己创建的班级/作业</td><td class="detail">{"code":0,"msg":"ok","data":{"videoCount":0,"onlineVideoCount":0,"classCount":1,"homeworkCount":1,"pendingGrade":0,"studentCount":0}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能修改他人班级（归属校验）</td><td class="detail">{"status":403,"body":{"code":403,"msg":"只有群主可以修改班级","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能以学生身份加入班级</td><td class="detail">{"status":403,"body":{"code":403,"msg":"只有学生可以加入班级","data":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能以学生身份提交作业</td><td class="detail">{"status":403,"body":{"code":403,"msg":"只有学生可以提交作业","data":null}}</td></tr></tbody></table><h3>管理员-视频权益</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>付费单视频直接放行（owner）</td><td class="detail">{"code":0,"msg":"ok","data":{"accessType":3,"accessText":"单买","accessClass":"bg-blue","owner":true,"isVip":false,"locked":false,"allowed":true,"timeRequired":false,"vipExempt":false,"reason":"老师/管理员可直接观看","product":null}}</td></tr><tr class="pass"><td>✔ 通过</td><td>系列视频直接放行（owner）</td><td class="detail">{"code":0,"msg":"ok","data":{"accessType":2,"accessText":"系列","accessClass":"bg-purple","owner":true,"isVip":false,"locked":false,"allowed":true,"timeRequired":false,"vipExempt":false,"reason":"老师/管理员可直接观看","product":null}}</td></tr></tbody></table><h3>令牌安全</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>JWT 仅携带 uid/scope，角色每次由服务端数据库加载</td><td class="detail">{"uid":9,"scope":"app","iat":1797312350,"exp":1797917150}</td></tr></tbody></table></div>
+<div class="card"><h2>四、小程序不同模式前端测试 <span class="badge ok">55/55 通过</span></h2><h3>学生</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>初始角色为学生</td><td class="detail">student</td></tr><tr class="pass"><td>✔ 通过</td><td>模式选项仅学习模式</td><td class="detail">[{"key":"study","name":"学习模式","icon":"cuIcon-read","desc":"看课学习"}]</td></tr><tr class="pass"><td>✔ 通过</td><td>首页展示学生视角</td><td class="detail">{"role":"student"}</td></tr><tr class="pass"><td>✔ 通过</td><td>我的菜单包含学习入口（计划/时长/班级/作业）</td><td class="detail">["plan","time","class","history","homework"]</td></tr><tr class="pass"><td>✔ 通过</td><td>班级页可加入班级、不可创建</td><td class="detail">{"canJoin":true,"canCreate":false}</td></tr><tr class="pass"><td>✔ 通过</td><td>视频详情不显示老师管理入口</td><td class="detail">{"showManage":false,"viewRole":"student"}</td></tr><tr class="pass"><td>✔ 通过</td><td>课程详情不显示老师管理卡片</td><td class="detail">{"canManage":false,"role":"student"}</td></tr><tr class="pass"><td>✔ 通过</td><td>直接进入上传页被拦截</td><td class="detail">{"title":"请切换到老师模式","content":"当前为学习模式或管理员模式，老师管理功能仅在老师模式开放，请前往「我的」切换。"}</td></tr><tr class="pass"><td>✔ 通过</td><td>直接进入老师审核页被拦截</td><td class="detail">{"title":"无权限","content":"老师审核仅管理员模式可用，请前往「我的」切换为管理员模式。"}</td></tr></tbody></table><h3>老师-老师模式</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>默认/当前为老师模式</td><td class="detail">{"mode":"work","view":"teacher"}</td></tr><tr class="pass"><td>✔ 通过</td><td>首页展示老师工作台</td><td class="detail">{"role":"teacher"}</td></tr><tr class="pass"><td>✔ 通过</td><td>我的菜单包含上传/视频/布置作业/班级</td><td class="detail">["upload","videos","time","homeworkEdit","class","history"]</td></tr><tr class="pass"><td>✔ 通过</td><td>可进入上传页</td><td class="detail">{"grades":3,"modal":null}</td></tr><tr class="pass"><td>✔ 通过</td><td>可进入我的视频页</td><td class="detail">null</td></tr><tr class="pass"><td>✔ 通过</td><td>班级页可创建班级、不显示加入</td><td class="detail">{"canCreate":true,"canJoin":false}</td></tr><tr class="pass"><td>✔ 通过</td><td>自己的视频详情显示管理入口</td><td class="detail">{"showManage":true,"isOwner":true}</td></tr><tr class="pass"><td>✔ 通过</td><td>其他老师视频不显示管理入口</td><td class="detail">{"showManage":false,"isOwner":false}</td></tr><tr class="pass"><td>✔ 通过</td><td>自己的课程详情显示管理卡片</td><td class="detail">{"canManage":true}</td></tr><tr class="pass"><td>✔ 通过</td><td>他人课程不显示管理卡片</td><td class="detail">{"canManage":false}</td></tr><tr class="pass"><td>✔ 通过</td><td>不能进入老师审核页</td><td class="detail">{"title":"无权限","content":"老师审核仅管理员模式可用，请前往「我的」切换为管理员模式。"}</td></tr></tbody></table><h3>老师</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>直接进入加入班级页被拦截</td><td class="detail">{"title":"无权限","content":"只有学生账号可以加入班级。"}</td></tr><tr class="pass"><td>✔ 通过</td><td>直接进入作业提交页被拦截</td><td class="detail">{"title":"无权限","content":"只有学生账号可以提交作业。"}</td></tr></tbody></table><h3>老师-学习模式</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>切换到学习模式后视角为学生</td><td class="detail">{"mode":"study","view":"student"}</td></tr><tr class="pass"><td>✔ 通过</td><td>首页展示学生视角（年级/学科/最新视频）</td><td class="detail">{"role":"student","subjects":9}</td></tr><tr class="pass"><td>✔ 通过</td><td>我的菜单为学习菜单（无上传/管理菜单）</td><td class="detail">["plan","time","history"]</td></tr><tr class="pass"><td>✔ 通过</td><td>自己的视频详情隐藏上传/管理入口（权限展示不泄露）</td><td class="detail">{"showManage":false,"viewRole":"student"}</td></tr><tr class="pass"><td>✔ 通过</td><td>自己的课程详情隐藏老师管理卡片</td><td class="detail">{"canManage":false,"role":"student"}</td></tr><tr class="pass"><td>✔ 通过</td><td>直接进入上传页被模式守卫拦截</td><td class="detail">{"title":"请切换到老师模式","content":"当前为学习模式或管理员模式，老师管理功能仅在老师模式开放，请前往「我的」切换。"}</td></tr><tr class="pass"><td>✔ 通过</td><td>直接进入建班页被模式守卫拦截</td><td class="detail">{"title":"请切换到老师模式","content":"当前为学习模式或管理员模式，老师管理功能仅在老师模式开放，请前往「我的」切换。"}</td></tr><tr class="pass"><td>✔ 通过</td><td>班级页显示我的班级且不出现加入/创建按钮</td><td class="detail">{"canJoin":false,"canCreate":false,"role":"student","classes":4}</td></tr><tr class="pass"><td>✔ 通过</td><td>仍不能进入管理员页</td><td class="detail">{"title":"无权限","content":"老师审核仅管理员模式可用，请前往「我的」切换为管理员模式。"}</td></tr><tr class="pass"><td>✔ 通过</td><td>可打开其他老师视频详情（按学生权益判定）</td><td class="detail">{"locked":true,"timeRequired":true}</td></tr></tbody></table><h3>老师-模式切换</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>我的页切换回老师模式生效</td><td class="detail">{"mode":"work","view":"teacher","menus":["upload","videos","time","homeworkEdit","class","history"]}</td></tr></tbody></table><h3>管理员-管理员模式</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>模式选项包含学习/老师/管理员</td><td class="detail">[{"key":"study","name":"学习模式","icon":"cuIcon-read","desc":"像学生一样看课学习"},{"key":"teacher","name":"老师模式","icon":"cuIcon-edit","desc":"上传视频、班级与作业"},{"key":"manage","name":"管理员模式","icon":"cuIcon-settings","desc":"平台与老师审核"}]</td></tr><tr class="pass"><td>✔ 通过</td><td>首页展示管理员平台视角</td><td class="detail">{"role":"admin"}</td></tr><tr class="pass"><td>✔ 通过</td><td>我的菜单为管理菜单且功能开关已隐藏</td><td class="detail">["review","class","search"]</td></tr><tr class="pass"><td>✔ 通过</td><td>可进入老师审核页</td><td class="detail">null</td></tr><tr class="pass"><td>✔ 通过</td><td>功能开关页仍隐藏</td><td class="detail">{"title":"功能暂未开放","content":"功能开关入口已隐藏。"}</td></tr><tr class="pass"><td>✔ 通过</td><td>视频详情不显示老师上传管理入口（需切老师模式）</td><td class="detail">{"showManage":false,"locked":false}</td></tr></tbody></table><h3>管理员-老师模式</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>视角切换为老师</td><td class="detail">{"mode":"teacher","view":"teacher"}</td></tr><tr class="pass"><td>✔ 通过</td><td>首页展示老师工作台</td><td class="detail">{"role":"teacher"}</td></tr><tr class="pass"><td>✔ 通过</td><td>我的菜单为老师菜单（上传/视频/布置作业）</td><td class="detail">["upload","videos","time","homeworkEdit","class","history"]</td></tr><tr class="pass"><td>✔ 通过</td><td>可进入上传页且可选全部年级</td><td class="detail">{"grades":12,"modal":null}</td></tr><tr class="pass"><td>✔ 通过</td><td>可进入创建班级页</td><td class="detail">{"grades":12,"modal":null}</td></tr><tr class="pass"><td>✔ 通过</td><td>班级页为老师视角可创建、只显示自己创建的班级</td><td class="detail">{"classes":[5011],"canCreate":true}</td></tr><tr class="pass"><td>✔ 通过</td><td>作业页为老师视角且只显示自己的作业</td><td class="detail">{"count":1,"teacherId":9}</td></tr><tr class="pass"><td>✔ 通过</td><td>视频详情因管理员 owner 展示管理入口</td><td class="detail">{"showManage":true,"locked":false}</td></tr><tr class="pass"><td>✔ 通过</td><td>切到老师模式后不能进管理员老师审核页</td><td class="detail">{"title":"无权限","content":"老师审核仅管理员模式可用，请前往「我的」切换为管理员模式。"}</td></tr></tbody></table><h3>管理员-学习模式</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>首页展示学生视角</td><td class="detail">{"role":"student"}</td></tr><tr class="pass"><td>✔ 通过</td><td>我的菜单为学习菜单且不含购买入口</td><td class="detail">["plan","time","history"]</td></tr><tr class="pass"><td>✔ 通过</td><td>视频详情隐藏老师管理入口（管理员仍免权益可看）</td><td class="detail">{"showManage":false,"locked":false}</td></tr><tr class="pass"><td>✔ 通过</td><td>课程详情隐藏管理卡片</td><td class="detail">{"canManage":false}</td></tr><tr class="pass"><td>✔ 通过</td><td>直接进入上传页被模式守卫拦截</td><td class="detail">{"title":"请切换到老师模式","content":"当前为学习模式或管理员模式，老师管理功能仅在老师模式开放，请前往「我的」切换。"}</td></tr><tr class="pass"><td>✔ 通过</td><td>切到学习模式后不能进管理员老师审核页</td><td class="detail">{"title":"无权限","content":"老师审核仅管理员模式可用，请前往「我的」切换为管理员模式。"}</td></tr><tr class="pass"><td>✔ 通过</td><td>班级页不出现加入班级入口</td><td class="detail">{"canJoin":false,"role":"student"}</td></tr></tbody></table></div>
+<div class="card"><h2>五、H5 网页版不同模式测试（Chrome Headless） <span class="badge ok">25/25 通过</span></h2><h3>H5-老师</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>默认老师模式首页显示老师工作台</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+我的
+老师
+王强老师
+退出
+你好，王强老师
+
+老师 · 老师模式 · 8年级 · 欢迎来到微课学堂网页版
+
+10
+我的视频
+4
+我的班级
+1
+待批改
+2
+学生
+老师上传视频请使用 电脑上传页；网页版支持</td></tr><tr class="pass"><td>✔ 通过</td><td>我的页显示模式切换（学习/老师）</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+我的
+老师
+王强老师
+退出
+学习模式
+点击切换
+老师模式
+当前
+王
+王强老师
+老师
+电脑上传视频
+阅读时长余额
+00:00
+账号 ID
+2
+学习记录
+0
+阅读时长任务
+
+领取时长后可用于观看 VIP 视</td></tr><tr class="pass"><td>✔ 通过</td><td>点击切换到学习模式</td><td class="detail"></td></tr><tr class="pass"><td>✔ 通过</td><td>学习模式首页展示学生视角</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+我的
+老师
+王强老师
+退出
+你好，王强老师
+
+老师 · 学习模式 · 8年级 · 欢迎来到微课学堂网页版
+
+0
+我的班级
+0
+最近作业
+8年级
+当前年级
+最新课程
+
+8年级 · 共 6 门
+
+全部课程
+</td></tr><tr class="pass"><td>✔ 通过</td><td>学习模式班级页无创建班级入口</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+我的
+老师
+王强老师
+退出
+班级
+
+我的班级
+
+班
+后端测试班-1797312004418
+王强老师 · 数学
+进行中
+1 名成员 · 2 份作业
+班
+初二（3）班数学
+王强老师 · 数学
+进行中
+2 </td></tr><tr class="pass"><td>✔ 通过</td><td>学习模式作业页无布置作业入口</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+我的
+老师
+王强老师
+退出
+作业
+
+查看并提交班级作业
+
+作
+后端测试作业
+后端测试班-1797312004418 · 王强老师 · 截止 2027-01-01 23:59
+待批改 0
+作
+已截止作业
+</td></tr><tr class="pass"><td>✔ 通过</td><td>老师模式班级页显示创建班级</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+我的
+老师
+王强老师
+退出
+班级
+
+管理你的班级
+
+创建班级
+班级名称
+年级
+1年级
+2年级
+3年级
+4年级
+5年级
+6年级
+7年级
+8年级
+9年级
+10年级
+11年级
+12年级
+学科
+不限
+语文
+数学</td></tr><tr class="pass"><td>✔ 通过</td><td>老师模式作业页显示布置作业</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+我的
+老师
+王强老师
+退出
+作业
+
+布置作业、查看提交并批改
+
+布置作业
+班级
+后端测试班-1797312004418
+初二（3）班数学
+初二（3）班英语
+初三（1）班数学
+标题
+截止时间
+作业要求
+发</td></tr></tbody></table><h3>H5-管理员</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>管理员模式首页显示平台统计</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+管理
+我的
+管理员
+平台管理员
+退出
+你好，平台管理员
+
+管理员 · 管理员模式 · 8年级 · 欢迎来到微课学堂网页版
+
+52
+用户
+7
+入驻老师
+2
+待审核老师
+43
+视频
+13
+班级
+最新课程
+
+</td></tr><tr class="pass"><td>✔ 通过</td><td>管理员模式顶部导航有管理入口</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+管理
+我的
+管理员
+平台管理员
+退出
+你好，平台管理员
+
+管理员 · 管理员模式 · 8年级 · 欢迎来到微课学堂网页版
+
+52
+用户
+7
+入驻老师
+2
+待审核老师
+43
+视频
+13
+班级
+最新课程
+
+</td></tr><tr class="pass"><td>✔ 通过</td><td>我的页显示三个模式</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+管理
+我的
+管理员
+平台管理员
+退出
+学习模式
+点击切换
+老师模式
+点击切换
+管理员模式
+当前
+平
+平台管理员
+管理员
+管理后台
+阅读时长余额
+00:00
+账号 ID
+9
+学习记录
+0
+阅读时长任务
+
+</td></tr><tr class="pass"><td>✔ 通过</td><td>管理员模式我的页显示管理后台按钮</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+管理
+我的
+管理员
+平台管理员
+退出
+学习模式
+点击切换
+老师模式
+点击切换
+管理员模式
+当前
+平
+平台管理员
+管理员
+管理后台
+阅读时长余额
+00:00
+账号 ID
+9
+学习记录
+0
+阅读时长任务
+
+</td></tr></tbody></table><h3>H5-管理员-老师模式</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>首页显示老师工作台与老师模式</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+我的
+管理员
+平台管理员
+退出
+你好，平台管理员
+
+管理员 · 老师模式 · 8年级 · 欢迎来到微课学堂网页版
+
+0
+我的视频
+1
+我的班级
+0
+待批改
+0
+学生
+老师上传视频请使用 电脑上传页；网页</td></tr><tr class="pass"><td>✔ 通过</td><td>顶部导航不再显示管理入口</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+我的
+管理员
+平台管理员
+退出
+你好，平台管理员
+
+管理员 · 老师模式 · 8年级 · 欢迎来到微课学堂网页版
+
+0
+我的视频
+1
+我的班级
+0
+待批改
+0
+学生
+老师上传视频请使用 电脑上传页；网页版支持建班、布置作业、批改。模式可在「我的」里切换。
+最新课程
+
+8年级 · 共</td></tr><tr class="pass"><td>✔ 通过</td><td>班级页显示创建班级</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+我的
+管理员
+平台管理员
+退出
+班级
+
+管理你的班级
+
+创建班级
+班级名称
+年级
+1年级
+2年级
+3年级
+4年级
+5年级
+6年级
+7年级
+8年级
+9年级
+10年级
+11年级
+12年级
+学科
+不限
+语文
+</td></tr><tr class="pass"><td>✔ 通过</td><td>作业页显示布置作业</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+我的
+管理员
+平台管理员
+退出
+作业
+
+布置作业、查看提交并批改
+
+布置作业
+班级
+模式测试班级
+标题
+截止时间
+作业要求
+发布作业
+作
+模式测试作业
+模式测试班级 · 平台管理员 · 截止 不限
+待批</td></tr><tr class="pass"><td>✔ 通过</td><td>直接访问 #/admin 被重定向回首页</td><td class="detail">#/home</td></tr></tbody></table><h3>H5-管理员-学习模式</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>首页展示学生视角</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+我的
+管理员
+平台管理员
+退出
+你好，平台管理员
+
+管理员 · 学习模式 · 8年级 · 欢迎来到微课学堂网页版
+
+0
+我的班级
+0
+最近作业
+8年级
+当前年级
+最新课程
+
+8年级 · 共 6 门
+
+全</td></tr><tr class="pass"><td>✔ 通过</td><td>我的页无管理后台与上传入口</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+我的
+管理员
+平台管理员
+退出
+学习模式
+当前
+老师模式
+点击切换
+管理员模式
+点击切换
+平
+平台管理员
+管理员
+阅读时长余额
+00:00
+账号 ID
+9
+学习记录
+0
+阅读时长任务
+
+领取时长后可用于观看 VIP 视频
+
+看广告领 10 分钟
+激励视频广告（演示）
++10 分钟
+</td></tr><tr class="pass"><td>✔ 通过</td><td>班级页无创建/加入入口</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+我的
+管理员
+平台管理员
+退出
+班级
+
+我的班级
+
+班
+模式测试班级
+平台管理员 · 语文
+进行中
+0 名成员 · 1 份作业</td></tr><tr class="pass"><td>✔ 通过</td><td>直接访问 #/admin 被拦截重定向</td><td class="detail">#/home</td></tr></tbody></table><h3>H5-学生</h3><table><thead><tr><th style="width:60px">结果</th><th>用例</th><th>详情/返回</th></tr></thead><tbody><tr class="pass"><td>✔ 通过</td><td>学生首页显示学习视角</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+我的
+学生
+林小满
+退出
+你好，林小满
+
+学生 · 学习模式 · 8年级 · 欢迎来到微课学堂网页版
+
+3
+我的班级
+5
+最近作业
+8年级
+当前年级
+最新课程
+
+8年级 · 共 6 门
+
+全部课程
+数学</td></tr><tr class="pass"><td>✔ 通过</td><td>学生我的页无模式切换</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+我的
+学生
+林小满
+退出
+林
+林小满
+学生
+8年级
+阅读时长余额
+02:00:23
+账号 ID
+1
+学习记录
+2
+阅读时长任务
+
+领取时长后可用于观看 VIP 视频
+
+看广告领 10 分钟
+激励视频广告</td></tr><tr class="pass"><td>✔ 通过</td><td>学生班级页显示加入班级、无创建班级</td><td class="detail">微
+微课学堂
+首页
+课程
+班级
+作业
+我的
+学生
+林小满
+退出
+班级
+
+加入班级并查看班级作业
+
+加入班级
+加入班级
+演示班级邀请码：DEMO01 ~ DEMO08；也可以向老师索取。
+班
+后端测试班-1797312004418
+王强老师 </td></tr><tr class="pass"><td>✔ 通过</td><td>学生直接访问 #/admin 被拦截</td><td class="detail">#/home</td></tr></tbody></table></div>
+<div class="card"><h2>六、测试脚本与产物</h2>
+<ul>
+<li><code>03-server/scripts/mode-permission-test.js</code>：API 角色权限矩阵</li>
+<li><code>03-server/scripts/frontend-mode-check.js</code>：小程序模式页面与守卫检查</li>
+<li><code>03-server/scripts/h5-mode-check.js</code>：H5 模式切换 Chrome Headless 检查</li>
+<li>原始结果：本目录 <code>api-result.json</code> / <code>frontend-result.json</code> / <code>h5-result.json</code></li>
+<li>测试数据已清理；种子数据中被误改的提交记录已恢复</li>
+</ul></div>
+</div></body></html>

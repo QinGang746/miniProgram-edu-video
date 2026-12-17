@@ -1,0 +1,334 @@
+{
+  "results": [
+    {
+      "group": "学生",
+      "name": "初始角色为学生",
+      "pass": true,
+      "detail": "student"
+    },
+    {
+      "group": "学生",
+      "name": "模式选项仅学习模式",
+      "pass": true,
+      "detail": "[{\"key\":\"study\",\"name\":\"学习模式\",\"icon\":\"cuIcon-read\",\"desc\":\"看课学习\"}]"
+    },
+    {
+      "group": "学生",
+      "name": "首页展示学生视角",
+      "pass": true,
+      "detail": "{\"role\":\"student\"}"
+    },
+    {
+      "group": "学生",
+      "name": "我的菜单包含学习入口（计划/时长/班级/作业）",
+      "pass": true,
+      "detail": "[\"plan\",\"time\",\"class\",\"history\",\"homework\"]"
+    },
+    {
+      "group": "学生",
+      "name": "班级页可加入班级、不可创建",
+      "pass": true,
+      "detail": "{\"canJoin\":true,\"canCreate\":false}"
+    },
+    {
+      "group": "学生",
+      "name": "视频详情不显示老师管理入口",
+      "pass": true,
+      "detail": "{\"showManage\":false,\"viewRole\":\"student\"}"
+    },
+    {
+      "group": "学生",
+      "name": "课程详情不显示老师管理卡片",
+      "pass": true,
+      "detail": "{\"canManage\":false,\"role\":\"student\"}"
+    },
+    {
+      "group": "学生",
+      "name": "直接进入上传页被拦截",
+      "pass": true,
+      "detail": "{\"title\":\"请切换到老师模式\",\"content\":\"当前为学习模式或管理员模式，老师管理功能仅在老师模式开放，请前往「我的」切换。\"}"
+    },
+    {
+      "group": "学生",
+      "name": "直接进入老师审核页被拦截",
+      "pass": true,
+      "detail": "{\"title\":\"无权限\",\"content\":\"老师审核仅管理员模式可用，请前往「我的」切换为管理员模式。\"}"
+    },
+    {
+      "group": "老师-老师模式",
+      "name": "默认/当前为老师模式",
+      "pass": true,
+      "detail": "{\"mode\":\"work\",\"view\":\"teacher\"}"
+    },
+    {
+      "group": "老师-老师模式",
+      "name": "首页展示老师工作台",
+      "pass": true,
+      "detail": "{\"role\":\"teacher\"}"
+    },
+    {
+      "group": "老师-老师模式",
+      "name": "我的菜单包含上传/视频/布置作业/班级",
+      "pass": true,
+      "detail": "[\"upload\",\"videos\",\"time\",\"homeworkEdit\",\"class\",\"history\"]"
+    },
+    {
+      "group": "老师-老师模式",
+      "name": "可进入上传页",
+      "pass": true,
+      "detail": "{\"grades\":3,\"modal\":null}"
+    },
+    {
+      "group": "老师-老师模式",
+      "name": "可进入我的视频页",
+      "pass": true,
+      "detail": "null"
+    },
+    {
+      "group": "老师-老师模式",
+      "name": "班级页可创建班级、不显示加入",
+      "pass": true,
+      "detail": "{\"canCreate\":true,\"canJoin\":false}"
+    },
+    {
+      "group": "老师-老师模式",
+      "name": "自己的视频详情显示管理入口",
+      "pass": true,
+      "detail": "{\"showManage\":true,\"isOwner\":true}"
+    },
+    {
+      "group": "老师-老师模式",
+      "name": "其他老师视频不显示管理入口",
+      "pass": true,
+      "detail": "{\"showManage\":false,\"isOwner\":false}"
+    },
+    {
+      "group": "老师-老师模式",
+      "name": "自己的课程详情显示管理卡片",
+      "pass": true,
+      "detail": "{\"canManage\":true}"
+    },
+    {
+      "group": "老师-老师模式",
+      "name": "他人课程不显示管理卡片",
+      "pass": true,
+      "detail": "{\"canManage\":false}"
+    },
+    {
+      "group": "老师-老师模式",
+      "name": "不能进入老师审核页",
+      "pass": true,
+      "detail": "{\"title\":\"无权限\",\"content\":\"老师审核仅管理员模式可用，请前往「我的」切换为管理员模式。\"}"
+    },
+    {
+      "group": "老师",
+      "name": "直接进入加入班级页被拦截",
+      "pass": true,
+      "detail": "{\"title\":\"无权限\",\"content\":\"只有学生账号可以加入班级。\"}"
+    },
+    {
+      "group": "老师",
+      "name": "直接进入作业提交页被拦截",
+      "pass": true,
+      "detail": "{\"title\":\"无权限\",\"content\":\"只有学生账号可以提交作业。\"}"
+    },
+    {
+      "group": "老师-学习模式",
+      "name": "切换到学习模式后视角为学生",
+      "pass": true,
+      "detail": "{\"mode\":\"study\",\"view\":\"student\"}"
+    },
+    {
+      "group": "老师-学习模式",
+      "name": "首页展示学生视角（年级/学科/最新视频）",
+      "pass": true,
+      "detail": "{\"role\":\"student\",\"subjects\":9}"
+    },
+    {
+      "group": "老师-学习模式",
+      "name": "我的菜单为学习菜单（无上传/管理菜单）",
+      "pass": true,
+      "detail": "[\"plan\",\"time\",\"history\"]"
+    },
+    {
+      "group": "老师-学习模式",
+      "name": "自己的视频详情隐藏上传/管理入口（权限展示不泄露）",
+      "pass": true,
+      "detail": "{\"showManage\":false,\"viewRole\":\"student\"}"
+    },
+    {
+      "group": "老师-学习模式",
+      "name": "自己的课程详情隐藏老师管理卡片",
+      "pass": true,
+      "detail": "{\"canManage\":false,\"role\":\"student\"}"
+    },
+    {
+      "group": "老师-学习模式",
+      "name": "直接进入上传页被模式守卫拦截",
+      "pass": true,
+      "detail": "{\"title\":\"请切换到老师模式\",\"content\":\"当前为学习模式或管理员模式，老师管理功能仅在老师模式开放，请前往「我的」切换。\"}"
+    },
+    {
+      "group": "老师-学习模式",
+      "name": "直接进入建班页被模式守卫拦截",
+      "pass": true,
+      "detail": "{\"title\":\"请切换到老师模式\",\"content\":\"当前为学习模式或管理员模式，老师管理功能仅在老师模式开放，请前往「我的」切换。\"}"
+    },
+    {
+      "group": "老师-学习模式",
+      "name": "班级页显示我的班级且不出现加入/创建按钮",
+      "pass": true,
+      "detail": "{\"canJoin\":false,\"canCreate\":false,\"role\":\"student\",\"classes\":4}"
+    },
+    {
+      "group": "老师-学习模式",
+      "name": "仍不能进入管理员页",
+      "pass": true,
+      "detail": "{\"title\":\"无权限\",\"content\":\"老师审核仅管理员模式可用，请前往「我的」切换为管理员模式。\"}"
+    },
+    {
+      "group": "老师-学习模式",
+      "name": "可打开其他老师视频详情（按学生权益判定）",
+      "pass": true,
+      "detail": "{\"locked\":true,\"timeRequired\":true}"
+    },
+    {
+      "group": "老师-模式切换",
+      "name": "我的页切换回老师模式生效",
+      "pass": true,
+      "detail": "{\"mode\":\"work\",\"view\":\"teacher\",\"menus\":[\"upload\",\"videos\",\"time\",\"homeworkEdit\",\"class\",\"history\"]}"
+    },
+    {
+      "group": "管理员-管理员模式",
+      "name": "模式选项包含学习/老师/管理员",
+      "pass": true,
+      "detail": "[{\"key\":\"study\",\"name\":\"学习模式\",\"icon\":\"cuIcon-read\",\"desc\":\"像学生一样看课学习\"},{\"key\":\"teacher\",\"name\":\"老师模式\",\"icon\":\"cuIcon-edit\",\"desc\":\"上传视频、班级与作业\"},{\"key\":\"manage\",\"name\":\"管理员模式\",\"icon\":\"cuIcon-settings\",\"desc\":\"平台与老师审核\"}]"
+    },
+    {
+      "group": "管理员-管理员模式",
+      "name": "首页展示管理员平台视角",
+      "pass": true,
+      "detail": "{\"role\":\"admin\"}"
+    },
+    {
+      "group": "管理员-管理员模式",
+      "name": "我的菜单为管理菜单且功能开关已隐藏",
+      "pass": true,
+      "detail": "[\"review\",\"class\",\"search\"]"
+    },
+    {
+      "group": "管理员-管理员模式",
+      "name": "可进入老师审核页",
+      "pass": true,
+      "detail": "null"
+    },
+    {
+      "group": "管理员-管理员模式",
+      "name": "功能开关页仍隐藏",
+      "pass": true,
+      "detail": "{\"title\":\"功能暂未开放\",\"content\":\"功能开关入口已隐藏。\"}"
+    },
+    {
+      "group": "管理员-管理员模式",
+      "name": "视频详情不显示老师上传管理入口（需切老师模式）",
+      "pass": true,
+      "detail": "{\"showManage\":false,\"locked\":false}"
+    },
+    {
+      "group": "管理员-老师模式",
+      "name": "视角切换为老师",
+      "pass": true,
+      "detail": "{\"mode\":\"teacher\",\"view\":\"teacher\"}"
+    },
+    {
+      "group": "管理员-老师模式",
+      "name": "首页展示老师工作台",
+      "pass": true,
+      "detail": "{\"role\":\"teacher\"}"
+    },
+    {
+      "group": "管理员-老师模式",
+      "name": "我的菜单为老师菜单（上传/视频/布置作业）",
+      "pass": true,
+      "detail": "[\"upload\",\"videos\",\"time\",\"homeworkEdit\",\"class\",\"history\"]"
+    },
+    {
+      "group": "管理员-老师模式",
+      "name": "可进入上传页且可选全部年级",
+      "pass": true,
+      "detail": "{\"grades\":12,\"modal\":null}"
+    },
+    {
+      "group": "管理员-老师模式",
+      "name": "可进入创建班级页",
+      "pass": true,
+      "detail": "{\"grades\":12,\"modal\":null}"
+    },
+    {
+      "group": "管理员-老师模式",
+      "name": "班级页为老师视角可创建、只显示自己创建的班级",
+      "pass": true,
+      "detail": "{\"classes\":[5011],\"canCreate\":true}"
+    },
+    {
+      "group": "管理员-老师模式",
+      "name": "作业页为老师视角且只显示自己的作业",
+      "pass": true,
+      "detail": "{\"count\":1,\"teacherId\":9}"
+    },
+    {
+      "group": "管理员-老师模式",
+      "name": "视频详情因管理员 owner 展示管理入口",
+      "pass": true,
+      "detail": "{\"showManage\":true,\"locked\":false}"
+    },
+    {
+      "group": "管理员-老师模式",
+      "name": "切到老师模式后不能进管理员老师审核页",
+      "pass": true,
+      "detail": "{\"title\":\"无权限\",\"content\":\"老师审核仅管理员模式可用，请前往「我的」切换为管理员模式。\"}"
+    },
+    {
+      "group": "管理员-学习模式",
+      "name": "首页展示学生视角",
+      "pass": true,
+      "detail": "{\"role\":\"student\"}"
+    },
+    {
+      "group": "管理员-学习模式",
+      "name": "我的菜单为学习菜单且不含购买入口",
+      "pass": true,
+      "detail": "[\"plan\",\"time\",\"history\"]"
+    },
+    {
+      "group": "管理员-学习模式",
+      "name": "视频详情隐藏老师管理入口（管理员仍免权益可看）",
+      "pass": true,
+      "detail": "{\"showManage\":false,\"locked\":false}"
+    },
+    {
+      "group": "管理员-学习模式",
+      "name": "课程详情隐藏管理卡片",
+      "pass": true,
+      "detail": "{\"canManage\":false}"
+    },
+    {
+      "group": "管理员-学习模式",
+      "name": "直接进入上传页被模式守卫拦截",
+      "pass": true,
+      "detail": "{\"title\":\"请切换到老师模式\",\"content\":\"当前为学习模式或管理员模式，老师管理功能仅在老师模式开放，请前往「我的」切换。\"}"
+    },
+    {
+      "group": "管理员-学习模式",
+      "name": "切到学习模式后不能进管理员老师审核页",
+      "pass": true,
+      "detail": "{\"title\":\"无权限\",\"content\":\"老师审核仅管理员模式可用，请前往「我的」切换为管理员模式。\"}"
+    },
+    {
+      "group": "管理员-学习模式",
+      "name": "班级页不出现加入班级入口",
+      "pass": true,
+      "detail": "{\"canJoin\":false,\"role\":\"student\"}"
+    }
+  ]
+}

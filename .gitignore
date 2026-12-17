@@ -1,0 +1,8 @@
+# AOCI agent host integration (machine-bound; do not commit)
+.mcp.json
+.mcp.json.backup.*
+
+# 打包产物与本地临时
+release/
+*.log
+.DS_Store

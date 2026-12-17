@@ -1,0 +1,63 @@
+{
+  "_说明": "微课学堂一键部署唯一主配置。换服务器只需要修改本文件：server（IP/SSH/私钥/远程目录）、database、domain、backend/admin 端口等；本机敏感信息可放在同目录 部署配置.local.json（不提交、自动合并覆盖）。",
+  "_字段说明": {
+    "server.host/user/port": "SSH 登录服务器公网 IP、用户、端口",
+    "server.keyFile": "SSH 私钥路径，支持 ~ 和 %环境变量% 展开；优先级：环境变量 WECHAT_EDU_SSH_KEY > 部署配置.local.json > 本文件",
+    "server.remoteBase": "服务器项目根目录（后端/网页/后台/各备份目录都由它推导）",
+    "server.mediaRoot": "服务器视频/图片媒体目录",
+    "database": "服务器数据库连接（host 指服务器本机地址，通常 127.0.0.1）；密码可留空改用环境变量 WECHAT_EDU_DB_PASSWORD 或放部署配置.local.json",
+    "domain": "对外访问域名与地址（网页、后台、健康检查）",
+    "backend": "Express 后端 PM2 应用名、端口、运行环境变量、保留备份数",
+    "admin": "07-admin 后台管理系统 PM2 名称、端口、访问地址、npm 源、是否随代码一键部署",
+    "sql.keepPacks": "服务器 sql-done 保留最近多少个 SQL 包"
+  },
+  "server": {
+    "host": "YOUR_SERVER_IP",
+    "port": 22,
+    "user": "root",
+    "keyFile": "~/.ssh/wechat_edu_deploy",
+    "remoteBase": "/usr/qgTest_miniProgram/weChat-edu-video",
+    "mediaRoot": "/usr/qgTest_miniProgram/edu"
+  },
+  "database": {
+    "host": "127.0.0.1",
+    "port": 3306,
+    "name": "weChat_edu",
+    "user": "root",
+    "password": "",
+    "passwordEnv": "WECHAT_EDU_DB_PASSWORD",
+    "mysqlBin": "mysql",
+    "mysqldumpBin": "mysqldump"
+  },
+  "domain": {
+    "publicBaseUrl": "https://www.qg1601.top",
+    "webUploadUrl": "https://www.qg1601.top/upload",
+    "adminUrl": "https://www.qg1601.top/admin/",
+    "adminLoginUrl": "https://www.qg1601.top/admin/login",
+    "healthUrl": "https://www.qg1601.top/api/health"
+  },
+  "backend": {
+    "name": "wechat-edu-api",
+    "port": 3100,
+    "nodeEnv": "production",
+    "authMode": "mock",
+    "teacherInviteCode": "EDU2026",
+    "autoApproveTeacher": true,
+    "mockPay": true,
+    "keepBackups": 10
+  },
+  "admin": {
+    "includeInCodeDeploy": true,
+    "name": "wechat-edu-admin",
+    "port": 3200,
+    "hostname": "127.0.0.1",
+    "backendBaseUrl": "http://127.0.0.1:3100",
+    "keepBackups": 5,
+    "npmInstallCommand": "npm install --no-audit --no-fund",
+    "npmRegistry": "https://registry.npmmirror.com"
+  },
+  "sql": {
+    "keepPacks": 10,
+    "restartCommand": ""
+  }
+}

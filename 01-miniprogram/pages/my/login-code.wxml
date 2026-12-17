@@ -1,0 +1,36 @@
+<cu-custom bgColor="bg-gradual-blue" isBack="{{true}}">
+  <view slot="content" class="text-white">登录验证码</view>
+</cu-custom>
+
+<view class="edu-page">
+  <view class="edu-container">
+    <view class="edu-card edu-card-pad" style="text-align:center;padding:40rpx 28rpx;">
+      <view class="edu-sub">我的登录验证码</view>
+      <view class="edu-code-display" bindtap="copyCode">{{displayCode}}</view>
+      <view wx:if="{{loading}}" class="edu-sub">正在获取验证码…</view>
+      <view wx:elif="{{error}}" class="edu-sub" style="color:#e54d42;">{{error}}</view>
+      <view wx:else class="edu-sub">
+        {{remainingText}} 后自动刷新（每 {{refreshMinutes}} 分钟刷新一次）
+      </view>
+      <view class="edu-row" style="justify-content:center;margin-top:24rpx;">
+        <view class="cu-btn round sm line-blue" bindtap="copyCode">
+          <text class="cuIcon cuIcon-copy" style="margin-right:6rpx;"></text>复制验证码
+        </view>
+        <view class="cu-btn round sm line-blue margin-left" bindtap="refreshNow">立即刷新</view>
+      </view>
+    </view>
+
+    <view class="edu-card edu-card-pad edu-section">
+      <view class="edu-section-title">使用说明</view>
+      <view class="edu-sub" style="line-height:1.9;margin-top:12rpx;">
+        1. 在电脑浏览器打开后台管理系统：https://www.qg1601.top/admin/
+      </view>
+      <view class="edu-sub" style="line-height:1.9;">
+        2. 使用「用户名（账号资料中查看）或已绑定手机号」+ 上方 6 位验证码登录。
+      </view>
+      <view class="edu-sub" style="line-height:1.9;">
+        3. 验证码仅本人可见，每 {{refreshMinutes}} 分钟自动刷新，请勿转发给他人。
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,351 @@
+{
+  "results": [
+    {
+      "group": "登录",
+      "name": "学生/老师/待审核老师/管理员 dev-login",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "group": "学生",
+      "name": "浏览课程/视频列表",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":[{\"id\":3038,\"courseId\":2015,\"courseTitle\":\"英语 · 高中语法\",\"subjectId\":3,\"subjectName\":\"英语\",\"subjectCode\":\"english\",\"teacherId\":1103,\"teacherName\":\"孙英语\",\"grade\":10,\"gradeName\":\"高一\",\"accessType\":3,\"title\":\"高中语法 · 课后巩固\",\"description\":\"演示视频：高中语法 · 课后巩固\",\"coverUrl\":\"/static/edu/covers/demo/course-2015.svg\",\"duration\":981,\"fileSize\":0,\"sort\":18,\"status\":1,\"viewCount\":438,\"createdAt\":\"2026-12-15 13:20:33\",\"updatedAt\":\"2026-12-15 13:20:33\",\"access\":{\"accessType\":3,\"accessText\":\"单买\",\"accessClass\":\"bg-blue\",\"owner\":false,\"isVip\":true,\"locked\":true,\"allowed\":false,\"timeRequired\":false,\"vipExempt\":false,\"reason\":\"需购买单个视频\",\"product\":{\"id\":4008,\"type\":3,\"refId\":3038,\"title\":\"高中语法 · 课后巩固（单视频）\",\"price\":9.9,\"originalPrice\":19.9,\"durationDays\":0},\"canBuy\":true,\"cta\":\"购买本视频\"},\"locked\":true,\"accessText\":\"单买\",\"accessClass\":\"bg-blue\"},{\"id\":3037,\"courseId\":2015,\"courseTitle\":\"英语 · 高中语法\",\"subjectId\":3,\"subjectName\":\"英语\",\"subjectCode\":\"english\",\"teacherId\":1103,\"teacherName\":\"孙英语\",\"grade\":10,\"gradeName\":\"高一\",\"accessType\":1,\"title\":\"高中语法 · 例题拆解\",\"description\":\"演示视频：高中语法 · 例题拆解\",\"coverUrl\":\"/static/edu/covers/demo/course-2015.svg\",\"duration\":868,\"fileSize\":0,\"sort\":17,\"status\":1,\"viewCount\":437,\"createdAt\":\"2026-12-15 13:20:33\",\"updatedAt\":\"2026-12-15 13:20:33\",\"access\":{\"accessType\":1,\"accessText\":\"VIP\",\"accessClass\":\"bg-orange\",\"owner\":false,\"isVip\":true,\"locked\":false,\"allowed\":true,\"timeRequired\":false,\"vipExempt\":true,\"reason\":\"VIP 会员免阅读时长\",\"product\":null},\"locked\":false,\"accessText\":\"VIP\",\"accessClass\":\"bg-orange\"},{\"id\":3036,\"courseId\":2015,\"courseTitle\":\"英语 · 高中语法\",\"subjectId\":3,\"subjectName\":\"英语\",\"subjectCode\":\"english\",\"teacherId\":1103,\"teacherName\":\"孙英语\",\"grade\":10,\"gradeName\":\"高一\",\"accessType\":0,\"title\":\"高中语法 · 概念精讲\",\"description\":\"演示视频：高中语法 · 概念精讲\",\"coverUrl\":\"/static/edu/covers/demo/course-2015.svg\",\"duration\":755,\"fileSize\":0,\"sort\":16,\"status\":1,\"viewCount\":436,\"createdAt\":\"2026-12-15 13:20:33\",\"updatedAt\":\"2026-12-15 13:20:33\",\"access\":{\"accessType\":0,\"accessText\":\"免费\",\"accessClass\":\"bg-green\",\"owner\":false,\"isVip\":true,\"locked\":false,\"allowed\":true,\"timeRequired\":false,\"vipExempt\":true,\"reason\":\"免费视频\",\"product\":null},\"locked\":false,\"accessText\":\"免费\",\"accessClass\":\"bg-green\"},{\"id\":3035,\"courseId\":2014,\"courseTitle\":\"语文 · 古诗词赏析\",\"subjectId\":1,\"subjectName\":\"语文\",\"subjectCode\":\"chinese\",\"teacherId\":1101,\"teacherName\":\"赵语文\",\"grade\":5,\"gradeName\":\"五年级\",\"accessType\":1,\"title\":\"古诗词赏析 · 例题拆解\",\"description\":\"演示视频：古诗词赏析 · 例题拆解\",\"coverUrl\":\"/static/edu/covers/demo/course-2014.svg\",\"duration\":831,\"fileSize\":0,\"sort\":15,\"status\":1,\"viewCount\":435,\"createdAt\":\"2026-12-15 13:20:33\",\"updatedAt\":\"2026-12-15 13:20:33\",\"access\":{\"accessType\":1,\"accessText\":\"VIP\",\"accessClass\":\"bg-orange\",\"owner\":false,\"isVip\":true,\"locked\":false,\"allowed\":true,\"timeRequired\":false,\"vipExempt\":true,\"reason\":\"VIP 会员免阅读时长\",\"product\":null},\"locked\":false,\"accessText\":\"VIP\",\"accessClass\":\"bg-orange\"},{\"id\":3034,\"courseId\":2014,\"courseTitle\":\"语文 · 古诗词赏析\",\"subjectId\":1,\"subjectName\":\"语文\",\"subjectCode\":\"chinese\",\"teacherId\":1101,\"teacherName\":\"赵语文\",\"grade\":5,\"gradeName\":\"五年级\",\"accessType\":0,\"title\":\"古诗词赏析 · 概念精讲\",\"description\":\"演示视频：古诗词赏析 · 概念精讲\",\"coverUrl\":\"/static/edu/covers/demo/course-2014.svg\",\"duration\":718,\"fileSize\":0,\"sort\":14,\"status\":1,\"viewCount\":434,\"createdAt\":\"2026-12-15 13:20:33\",\"updatedAt\":\"2026-12-15 13:20:33\",\"access\":{\"accessType\":0,\"accessText\":\"免费\",\"accessClass\":\"bg-green\",\"owner\":false,\"isVip\":true,\"locked\":false,\"allowed\":true,\"timeRequired\":false,\"vipExempt\":true,\"reason\":\"免费视频\",\"product\":null},\"locked\":false,\"accessText\":\"免费\",\"accessClass\":\"bg-green\"}]}"
+    },
+    {
+      "group": "学生",
+      "name": "学习记录写入",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"videoId\":201,\"progress\":680,\"duration\":1080,\"finished\":false}}"
+    },
+    {
+      "group": "学生",
+      "name": "阅读时长账户",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"balanceSeconds\":7223,\"totalEarned\":9000,\"totalConsumed\":1777,\"isVip\":true,\"vipExpireAt\":\"2027-03-15 13:20:03\"}}"
+    },
+    {
+      "group": "学生",
+      "name": "学习计划查询",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"plan\":{\"id\":2,\"subjectId\":2,\"subjectName\":\"数学\",\"grade\":8,\"targetScore\":95,\"targetDate\":\"2027-06-01\",\"dailyMinutes\":60,\"weeklyVideos\":6,\"status\":1},\"progress\":{\"currentScore\":91,\"targetScore\":95,\"scorePercent\":96,\"weeklyVideosDone\":2,\"weeklyVideos\":6,\"weeklyMinutes\":23,\"weeklyTargetMinutes\":300}}}"
+    },
+    {
+      "group": "学生",
+      "name": "不能创建课程",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"仅老师可操作\",\"data\":null}}"
+    },
+    {
+      "group": "学生",
+      "name": "不能创建班级",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"仅老师可操作\",\"data\":null}}"
+    },
+    {
+      "group": "学生",
+      "name": "不能布置作业",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"仅老师可操作\",\"data\":null}}"
+    },
+    {
+      "group": "学生",
+      "name": "不能生成上传码",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"仅已审核老师可以上传\",\"data\":null}}"
+    },
+    {
+      "group": "学生",
+      "name": "不能初始化上传",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"仅已审核老师可以上传\",\"data\":null}}"
+    },
+    {
+      "group": "学生",
+      "name": "不能查看老师工作台",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"仅老师可操作\",\"data\":null}}"
+    },
+    {
+      "group": "学生",
+      "name": "不能查看老师统计",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"仅老师/管理员可查看\",\"data\":null}}"
+    },
+    {
+      "group": "学生",
+      "name": "不能访问管理后台统计",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"仅管理员可操作\",\"data\":null}}"
+    },
+    {
+      "group": "学生",
+      "name": "不能访问老师列表",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"仅管理员可操作\",\"data\":null}}"
+    },
+    {
+      "group": "学生",
+      "name": "不能修改功能开关",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"仅管理员可操作\",\"data\":null}}"
+    },
+    {
+      "group": "学生",
+      "name": "不能审核老师",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"仅管理员可操作\",\"data\":null}}"
+    },
+    {
+      "group": "老师",
+      "name": "查看老师统计",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"videoCount\":10,\"onlineVideoCount\":6,\"classCount\":4,\"homeworkCount\":5,\"pendingGrade\":1,\"studentCount\":2}}"
+    },
+    {
+      "group": "老师",
+      "name": "查看我的视频",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":[{\"id\":210,\"courseId\":101,\"courseTitle\":\"初中数学 · 一次函数\",\"subjectId\":2,\"subjectName\":\"数学\",\"subjectCode\":\"math\",\"teacherId\":2,\"teacherName\":\"王强老师\",\"grade\":8,\"gradeName\":\"八年级\",\"accessType\":2,\"title\":\"价格保护 B\",\"description\":\"\",\"videoUrl\":\"/static/edu/videos/math/202612/64375410-70fc-4730-9e43-793436418c6d.mp4\",\"coverUrl\":\"\",\"duration\":0,\"fileSize\":1000,\"sort\":0,\"status\":0,\"viewCount\":0,\"createdAt\":\"2026-12-15 13:20:27\",\"updatedAt\":\"2026-12-15 13:20:27\"},{\"id\":209,\"courseId\":101,\"courseTitle\":\"初中数学 · 一次函数\",\"subjectId\":2,\"subjectName\":\"数学\",\"subjectCode\":\"math\",\"teacherId\":2,\"teacherName\":\"王强老师\",\"grade\":8,\"gradeName\":\"八年级\",\"accessType\":2,\"title\":\"价格保护 A\",\"description\":\"\",\"videoUrl\":\"/static/edu/videos/math/202612/9fbaf46e-6e93-4998-b5d1-29cc1a9d8d39.mp4\",\"coverUrl\":\"\",\"duration\":0,\"fileSize\":1000,\"sort\":0,\"status\":0,\"viewCount\":0,\"createdAt\":\"2026-12-15 13:20:26\",\"updatedAt\":\"2026-12-15 13:20:26\"},{\"id\":208,\"courseId\":101,\"courseTitle\":\"初中数学 · 一次函数\",\"subjectId\":2,\"subjectName\":\"数学\",\"subjectCode\":\"math\",\"teacherId\":2,\"teacherName\":\"王强老师\",\"grade\":8,\"gradeName\":\"八年级\",\"accessType\":0,\"title\":\"草稿可见性测试\",\"description\":\"\",\"videoUrl\":\"/static/edu/videos/math/202612/8fd5f2ec-c3f5-43d6-a62d-5c0195a6e5f3.mp4\",\"coverUrl\":\"\",\"duration\":0,\"fileSize\":1000,\"sort\":0,\"status\":0,\"viewCount\":0,\"createdAt\":\"2026-12-15 13:20:26\",\"updatedAt\":\"2026-12-15 13:20:26\"},{\"id\":207,\"courseId\":101,\"courseTitle\":\"初中数学 · 一次函数\",\"subjectId\":2,\"subjectName\":\"数学\",\"subjectCode\":\"math\",\"teacherId\":2,\"teacherName\":\"王强老师\",\"grade\":8,\"gradeName\":\"八年级\",\"accessType\":0,\"title\":\"幂等测试视频\",\"description\":\"\",\"videoUrl\":\"/static/edu/videos/math/202612/8d247c99-bbbc-4eef-a294-38dd833ae9e1.mp4\",\"coverUrl\":\"\",\"duration\":0,\"fileSize\":1000,\"sort\":0,\"status\":0,\"viewCount\":0,\"createdAt\":\"2026-12-15 13:20:25\",\"updatedAt\":\"2026-12-15 13:20:25\"},{\"id\":206,\"courseId\":101,\"courseTitle\":\"初中数学 · 一次函数\",\"subjectId\":2,\"subjectName\":\"数学\",\"subjectCode\":\"math\",\"teacherId\":2,\"teacherName\":\"王强老师\",\"grade\":8,\"gradeName\":\"八年级\",\"accessType\":0,\"title\":\"冒烟视频-1797312005729\",\"description\":\"smoke\",\"videoUrl\":\"/static/edu/videos/math/202612/7b0808bf-dba9-49ea-aa4b-0c2f69383626.mp4\",\"coverUrl\":\"\",\"duration\":120,\"fileSize\":100000,\"sort\":0,\"status\":1,\"viewCount\":0,\"createdAt\":\"2026-12-15 13:20:05\",\"updatedAt\":\"2026-12-15 13:20:05\"},{\"id\":205,\"courseId\":103,\"courseTitle\":\"初中英语 · 时态专题\",\"subjectId\":3,\"subjectName\":\"英语\",\"subjectCode\":\"english\",\"teacherId\":2,\"teacherName\":\"王强老师\",\"grade\":8,\"gradeName\":\"八年级\",\"accessType\":0,\"title\":\"一般现在时 vs 现在进行时\",\"description\":\"对比两种时态的构成与常见时间标志词。\",\"videoUrl\":\"/static/edu/videos/demo/sample.mp4\",\"coverUrl\":\"\",\"duration\":960,\"fileSize\":0,\"sort\":10,\"status\":1,\"viewCount\":512,\"createdAt\":\"2026-12-15 13:19:50\",\"updatedAt\":\"2026-12-15 13:19:50\"},{\"id\":204,\"courseId\":102,\"courseTitle\":\"初中数学 · 二次函数\",\"subjectId\":2,\"subjectName\":\"数学\",\"subjectCode\":\"math\",\"teacherId\":2,\"teacherName\":\"王强老师\",\"grade\":9,\"gradeName\":\"九年级\",\"accessType\":3,\"title\":\"二次函数的顶点式\",\"description\":\"从配方法推导顶点式，快速判断开口方向、对称轴与顶点坐标。\",\"videoUrl\":\"/static/edu/videos/demo/sample.mp4\",\"coverUrl\":\"\",\"duration\":1172,\"fileSize\":0,\"sort\":10,\"status\":1,\"viewCount\":658,\"createdAt\":\"2026-12-15 13:19:50\",\"updatedAt\":\"2026-12-15 13:19:50\"},{\"id\":203,\"courseId\":101,\"courseTitle\":\"初中数学 · 一次函数\",\"subjectId\":2,\"subjectName\":\"数学\",\"subjectCode\":\"math\",\"teacherId\":2,\"teacherName\":\"王强老师\",\"grade\":8,\"gradeName\":\"八年级\",\"accessType\":2,\"title\":\"待定系数法求解析式\",\"description\":\"已知两点求一次函数解析式，掌握设、代、解的完整步骤。\",\"videoUrl\":\"/static/edu/videos/demo/sample.mp4\",\"coverUrl\":\"\",\"duration\":1450,\"fileSize\":0,\"sort\":30,\"status\":1,\"viewCount\":764,\"createdAt\":\"2026-12-15 13:19:50\",\"updatedAt\":\"2026-12-15 13:19:50\"},{\"id\":202,\"courseId\":101,\"courseTitle\":\"初中数学 · 一次函数\",\"subjectId\":2,\"subjectName\":\"数学\",\"subjectCode\":\"math\",\"teacherId\":2,\"teacherName\":\"王强老师\",\"grade\":8,\"gradeName\":\"八年级\",\"accessType\":1,\"title\":\"一次函数的图像\",\"description\":\"通过描点法画出一次函数图像，观察 k 的正负对增减性的影响。\",\"videoUrl\":\"/static/edu/videos/demo/sample.mp4\",\"coverUrl\":\"\",\"duration\":1104,\"fileSize\":0,\"sort\":20,\"status\":1,\"viewCount\":988,\"createdAt\":\"2026-12-15 13:19:50\",\"updatedAt\":\"2026-12-15 13:19:50\"},{\"id\":201,\"courseId\":101,\"courseTitle\":\"初中数学 · 一次函数\",\"subjectId\":2,\"subjectName\":\"数学\",\"subjectCode\":\"math\",\"teacherId\":2,\"teacherName\":\"王强老师\",\"grade\":8,\"gradeName\":\"八年级\",\"accessType\":0,\"title\":\"一次函数的概念\",\"description\":\"理解一次函数 y=kx+b 的定义与基本形式。\",\"videoUrl\":\"/static/edu/videos/demo/sample.mp4\",\"coverUrl\":\"\",\"duration\":1080,\"fileSize\":0,\"sort\":10,\"status\":1,\"viewCount\":986,\"createdAt\":\"2026-12-15 13:19:50\",\"updatedAt\":\"2026-12-15 13:19:50\"}]}"
+    },
+    {
+      "group": "老师",
+      "name": "查看我的课程",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":[{\"id\":101,\"subjectId\":2,\"subjectName\":\"数学\",\"teacherId\":2,\"teacherName\":\"王强老师\",\"grade\":8,\"title\":\"初中数学 · 一次函数\",\"cover\":\"\",\"intro\":\"从概念、图像到实际应用，系统掌握一次函数。\",\"sort\":10,\"status\":1,\"videoCount\":8,\"createdAt\":\"2026-12-15 13:19:50\",\"updatedAt\":\"2026-12-15 13:19:50\"},{\"id\":102,\"subjectId\":2,\"subjectName\":\"数学\",\"teacherId\":2,\"teacherName\":\"王强老师\",\"grade\":9,\"title\":\"初中数学 · 二次函数\",\"cover\":\"\",\"intro\":\"二次函数图像、顶点式与综合应用。\",\"sort\":20,\"status\":1,\"videoCount\":1,\"createdAt\":\"2026-12-15 13:19:50\",\"updatedAt\":\"2026-12-15 13:19:50\"},{\"id\":103,\"subjectId\":3,\"subjectName\":\"英语\",\"teacherId\":2,\"teacherName\":\"王强老师\",\"grade\":8,\"title\":\"初中英语 · 时态专题\",\"cover\":\"\",\"intro\":\"一般现在时、现在进行时与一般过去时。\",\"sort\":30,\"status\":1,\"videoCount\":1,\"createdAt\":\"2026-12-15 13:19:50\",\"updatedAt\":\"2026-12-15 13:19:50\"}]}"
+    },
+    {
+      "group": "老师",
+      "name": "生成上传码",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"code\":\"904908\",\"expiresAt\":\"2026-12-15 13:35:50\",\"webUrl\":\"http://127.0.0.1:3100/upload\"}}"
+    },
+    {
+      "group": "老师",
+      "name": "不能访问管理后台统计",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"仅管理员可操作\",\"data\":null}}"
+    },
+    {
+      "group": "老师",
+      "name": "不能访问老师列表",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"仅管理员可操作\",\"data\":null}}"
+    },
+    {
+      "group": "老师",
+      "name": "不能修改功能开关",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"仅管理员可操作\",\"data\":null}}"
+    },
+    {
+      "group": "老师",
+      "name": "不能审核老师",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"仅管理员可操作\",\"data\":null}}"
+    },
+    {
+      "group": "老师",
+      "name": "不能禁用用户",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"仅管理员可操作\",\"data\":null}}"
+    },
+    {
+      "group": "老师",
+      "name": "不能以学生身份加入班级",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"只有学生可以加入班级\",\"data\":null}}"
+    },
+    {
+      "group": "老师",
+      "name": "不能以学生身份提交作业",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"只有学生可以提交作业\",\"data\":null}}"
+    },
+    {
+      "group": "老师",
+      "name": "不能修改他人班级",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"只有群主可以修改班级\",\"data\":null}}"
+    },
+    {
+      "group": "老师",
+      "name": "不能操作他人视频",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"只能操作自己的视频\",\"data\":null}}"
+    },
+    {
+      "group": "老师",
+      "name": "不能删除他人视频",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"只能操作自己的视频\",\"data\":null}}"
+    },
+    {
+      "group": "老师",
+      "name": "不能批改他人作业提交",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"只能批改自己作业的提交\",\"data\":null}}"
+    },
+    {
+      "group": "老师-视频权益",
+      "name": "自己的 VIP 视频按 owner 放行",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"accessType\":2,\"accessText\":\"系列\",\"accessClass\":\"bg-purple\",\"owner\":true,\"isVip\":false,\"locked\":false,\"allowed\":true,\"timeRequired\":false,\"vipExempt\":false,\"reason\":\"老师/管理员可直接观看\",\"product\":null}}"
+    },
+    {
+      "group": "老师-视频权益",
+      "name": "其他老师的 VIP 视频需 VIP 或阅读时长（非 owner）",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"accessType\":1,\"accessText\":\"VIP\",\"accessClass\":\"bg-orange\",\"owner\":false,\"isVip\":false,\"locked\":true,\"allowed\":false,\"timeRequired\":true,\"vipExempt\":false,\"balance\":0,\"reason\":\"VIP 视频需要阅读时长\",\"product\":null,\"cta\":\"去领阅读时长\"}}"
+    },
+    {
+      "group": "老师-视频权益",
+      "name": "其他老师的系列视频未购买时锁定",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"accessType\":2,\"accessText\":\"系列\",\"accessClass\":\"bg-purple\",\"owner\":false,\"isVip\":false,\"locked\":true,\"allowed\":false,\"timeRequired\":false,\"vipExempt\":false,\"reason\":\"需购买系列课程\",\"product\":{\"id\":4001,\"type\":2,\"refId\":2001,\"title\":\"语文 · 拼音王国（系列）\",\"price\":99,\"originalPrice\":199,\"durationDays\":0},\"canBuy\":true,\"cta\":\"购买系列\"}}"
+    },
+    {
+      "group": "老师-视频权益",
+      "name": "自己的系列视频免费（owner）",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"accessType\":2,\"accessText\":\"系列\",\"accessClass\":\"bg-purple\",\"owner\":true,\"isVip\":false,\"locked\":false,\"allowed\":true,\"timeRequired\":false,\"vipExempt\":false,\"reason\":\"老师/管理员可直接观看\",\"product\":null}}"
+    },
+    {
+      "group": "待审核老师",
+      "name": "不能查看老师视频",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"老师资料未通过审核\",\"data\":null}}"
+    },
+    {
+      "group": "待审核老师",
+      "name": "老师统计不泄露数据（返回全 0 占位）",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"videoCount\":0,\"onlineVideoCount\":0,\"classCount\":0,\"homeworkCount\":0,\"pendingGrade\":0,\"studentCount\":0}}"
+    },
+    {
+      "group": "待审核老师",
+      "name": "不能生成上传码",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"仅已审核老师可以上传\",\"data\":null}}"
+    },
+    {
+      "group": "待审核老师",
+      "name": "不能创建班级",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"老师资料未通过审核\",\"data\":null}}"
+    },
+    {
+      "group": "待审核老师",
+      "name": "不能布置作业",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"老师资料未通过审核\",\"data\":null}}"
+    },
+    {
+      "group": "待审核老师",
+      "name": "可浏览公开视频",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":[{\"id\":3038,\"courseId\":2015,\"courseTitle\":\"英语 · 高中语法\",\"subjectId\":3,\"subjectName\":\"英语\",\"subjectCode\":\"english\",\"teacherId\":1103,\"teacherName\":\"孙英语\",\"grade\":10,\"gradeName\":\"高一\",\"accessType\":3,\"title\":\"高中语法 · 课后巩固\",\"description\":\"演示视频：高中语法 · 课后巩固\",\"coverUrl\":\"/static/edu/covers/demo/course-2015.svg\",\"duration\":981,\"fileSize\":0,\"sort\":18,\"status\":1,\"viewCount\":438,\"createdAt\":\"2026-12-15 13:20:33\",\"updatedAt\":\"2026-12-15 13:20:33\",\"access\":{\"accessType\":3,\"accessText\":\"单买\",\"accessClass\":\"bg-blue\",\"owner\":false,\"isVip\":false,\"locked\":true,\"allowed\":false,\"timeRequired\":false,\"vipExempt\":false,\"reason\":\"需购买单个视频\",\"product\":{\"id\":4008,\"type\":3,\"refId\":3038,\"title\":\"高中语法 · 课后巩固（单视频）\",\"price\":9.9,\"originalPrice\":19.9,\"durationDays\":0},\"canBuy\":true,\"cta\":\"购买本视频\"},\"locked\":true,\"accessText\":\"单买\",\"accessClass\":\"bg-blue\"},{\"id\":3037,\"courseId\":2015,\"courseTitle\":\"英语 · 高中语法\",\"subjectId\":3,\"subjectName\":\"英语\",\"subjectCode\":\"english\",\"teacherId\":1103,\"teacherName\":\"孙英语\",\"grade\":10,\"gradeName\":\"高一\",\"accessType\":1,\"title\":\"高中语法 · 例题拆解\",\"description\":\"演示视频：高中语法 · 例题拆解\",\"coverUrl\":\"/static/edu/covers/demo/course-2015.svg\",\"duration\":868,\"fileSize\":0,\"sort\":17,\"status\":1,\"viewCount\":437,\"createdAt\":\"2026-12-15 13:20:33\",\"updatedAt\":\"2026-12-15 13:20:33\",\"access\":{\"accessType\":1,\"accessText\":\"VIP\",\"accessClass\":\"bg-orange\",\"owner\":false,\"isVip\":false,\"locked\":true,\"allowed\":false,\"timeRequired\":true,\"vipExempt\":false,\"balance\":0,\"reason\":\"VIP 视频需要阅读时长\",\"product\":null,\"cta\":\"去领阅读时长\"},\"locked\":true,\"accessText\":\"VIP\",\"accessClass\":\"bg-orange\"},{\"id\":3036,\"courseId\":2015,\"courseTitle\":\"英语 · 高中语法\",\"subjectId\":3,\"subjectName\":\"英语\",\"subjectCode\":\"english\",\"teacherId\":1103,\"teacherName\":\"孙英语\",\"grade\":10,\"gradeName\":\"高一\",\"accessType\":0,\"title\":\"高中语法 · 概念精讲\",\"description\":\"演示视频：高中语法 · 概念精讲\",\"coverUrl\":\"/static/edu/covers/demo/course-2015.svg\",\"duration\":755,\"fileSize\":0,\"sort\":16,\"status\":1,\"viewCount\":436,\"createdAt\":\"2026-12-15 13:20:33\",\"updatedAt\":\"2026-12-15 13:20:33\",\"access\":{\"accessType\":0,\"accessText\":\"免费\",\"accessClass\":\"bg-green\",\"owner\":false,\"isVip\":false,\"locked\":false,\"allowed\":true,\"timeRequired\":false,\"vipExempt\":false,\"reason\":\"免费视频\",\"product\":null},\"locked\":false,\"accessText\":\"免费\",\"accessClass\":\"bg-green\"},{\"id\":3035,\"courseId\":2014,\"courseTitle\":\"语文 · 古诗词赏析\",\"subjectId\":1,\"subjectName\":\"语文\",\"subjectCode\":\"chinese\",\"teacherId\":1101,\"teacherName\":\"赵语文\",\"grade\":5,\"gradeName\":\"五年级\",\"accessType\":1,\"title\":\"古诗词赏析 · 例题拆解\",\"description\":\"演示视频：古诗词赏析 · 例题拆解\",\"coverUrl\":\"/static/edu/covers/demo/course-2014.svg\",\"duration\":831,\"fileSize\":0,\"sort\":15,\"status\":1,\"viewCount\":435,\"createdAt\":\"2026-12-15 13:20:33\",\"updatedAt\":\"2026-12-15 13:20:33\",\"access\":{\"accessType\":1,\"accessText\":\"VIP\",\"accessClass\":\"bg-orange\",\"owner\":false,\"isVip\":false,\"locked\":true,\"allowed\":false,\"timeRequired\":true,\"vipExempt\":false,\"balance\":0,\"reason\":\"VIP 视频需要阅读时长\",\"product\":null,\"cta\":\"去领阅读时长\"},\"locked\":true,\"accessText\":\"VIP\",\"accessClass\":\"bg-orange\"},{\"id\":3034,\"courseId\":2014,\"courseTitle\":\"语文 · 古诗词赏析\",\"subjectId\":1,\"subjectName\":\"语文\",\"subjectCode\":\"chinese\",\"teacherId\":1101,\"teacherName\":\"赵语文\",\"grade\":5,\"gradeName\":\"五年级\",\"accessType\":0,\"title\":\"古诗词赏析 · 概念精讲\",\"description\":\"演示视频：古诗词赏析 · 概念精讲\",\"coverUrl\":\"/static/edu/covers/demo/course-2014.svg\",\"duration\":718,\"fileSize\":0,\"sort\":14,\"status\":1,\"viewCount\":434,\"createdAt\":\"2026-12-15 13:20:33\",\"updatedAt\":\"2026-12-15 13:20:33\",\"access\":{\"accessType\":0,\"accessText\":\"免费\",\"accessClass\":\"bg-green\",\"owner\":false,\"isVip\":false,\"locked\":false,\"allowed\":true,\"timeRequired\":false,\"vipExempt\":false,\"reason\":\"免费视频\",\"product\":null},\"locked\":false,\"accessText\":\"免费\",\"accessClass\":\"bg-green\"}]}"
+    },
+    {
+      "group": "管理员",
+      "name": "平台统计",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"userCount\":52,\"teacherCount\":7,\"pendingTeacher\":2,\"videoCount\":43,\"classCount\":12}}"
+    },
+    {
+      "group": "管理员",
+      "name": "老师列表",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"list\":[{\"id\":1101,\"nickname\":\"赵语文\",\"avatar\":\"\",\"role\":2,\"roleKey\":\"teacher\",\"realName\":\"赵语文\",\"subjectId\":1,\"bio\":\"赵语文老师 · demo 账号\",\"grade\":null,\"vipExpireAt\":\"\",\"auditStatus\":2,\"auditRemark\":\"\",\"profileCompleted\":true,\"status\":1,\"createdAt\":\"2026-12-15 13:20:33\",\"subjectName\":\"语文\",\"teacherGrades\":[1,2,3,4,5,6,7,8,9]},{\"id\":1102,\"nickname\":\"钱数学\",\"avatar\":\"\",\"role\":2,\"roleKey\":\"teacher\",\"realName\":\"钱数学\",\"subjectId\":2,\"bio\":\"钱数学老师 · demo 账号\",\"grade\":null,\"vipExpireAt\":\"\",\"auditStatus\":2,\"auditRemark\":\"\",\"profileCompleted\":true,\"status\":1,\"createdAt\":\"2026-12-15 13:20:33\",\"subjectName\":\"数学\",\"teacherGrades\":[1,2,3,4,5,6,7,8,9]},{\"id\":1103,\"nickname\":\"孙英语\",\"avatar\":\"\",\"role\":2,\"roleKey\":\"teacher\",\"realName\":\"孙英语\",\"subjectId\":3,\"bio\":\"孙英语老师 · demo 账号\",\"grade\":null,\"vipExpireAt\":\"\",\"auditStatus\":2,\"auditRemark\":\"\",\"profileCompleted\":true,\"status\":1,\"createdAt\":\"2026-12-15 13:20:33\",\"subjectName\":\"英语\",\"teacherGrades\":[3,4,5,6,7,8,9,10,11,12]},{\"id\":1104,\"nickname\":\"李物理\",\"avatar\":\"\",\"role\":2,\"roleKey\":\"teacher\",\"realName\":\"李物理\",\"subjectId\":4,\"bio\":\"李物理老师 · demo 账号\",\"grade\":null,\"vipExpireAt\":\"\",\"auditStatus\":2,\"auditRemark\":\"\",\"profileCompleted\":true,\"status\":1,\"createdAt\":\"2026-12-15 13:20:33\",\"subjectName\":\"物理\",\"teacherGrades\":[8,9,10,11,12]},{\"id\":1105,\"nickname\":\"周编程\",\"avatar\":\"\",\"role\":2,\"roleKey\":\"teacher\",\"realName\":\"周编程\",\"subjectId\":5,\"bio\":\"周编程老师 · demo 账号\",\"grade\":null,\"vipExpireAt\":\"\",\"auditStatus\":2,\"auditRemark\":\"\",\"profileCompleted\":true,\"status\":1,\"createdAt\":\"2026-12-15 13:20:33\",\"subjectName\":\"化学\",\"teacherGrades\":[1,2,3,4,5,6,7,8,9,10,11,12]},{\"id\":1106,\"nickname\":\"吴化学\",\"avatar\":\"\",\"role\":2,\"roleKey\":\"teacher\",\"realName\":\"吴化学\",\"subjectId\":6,\"bio\":\"吴化学老师 · demo 账号\",\"grade\":null,\"vipExpireAt\":\"\",\"auditStatus\":2,\"auditRemark\":\"\",\"profileCompleted\":true,\"status\":1,\"createdAt\":\"2026-12-15 13:20:33\",\"subjectName\":\"生物\",\"teacherGrades\":[9,10,11,12]},{\"id\":1107,\"nickname\":\"郑生物\",\"avatar\":\"\",\"role\":2,\"roleKey\":\"teacher\",\"realName\":\"郑生物\",\"subjectId\":7,\"bio\":\"郑生物老师 · demo 账号\",\"grade\":null,\"vipExpireAt\":\"\",\"auditStatus\":1,\"auditRemark\":\"\",\"profileCompleted\":true,\"status\":1,\"createdAt\":\"2026-12-15 13:20:33\",\"subjectName\":\"历史\",\"teacherGrades\":[7,8,9]},{\"id\":2,\"nickname\":\"王强老师\",\"avatar\":\"\",\"role\":2,\"roleKey\":\"teacher\",\"realName\":\"王强\",\"subjectId\":2,\"bio\":\"初中数学 · 7-9 年级\",\"grade\":null,\"vipExpireAt\":\"\",\"auditStatus\":2,\"auditRemark\":\"\",\"profileCompleted\":true,\"status\":1,\"createdAt\":\"2026-12-15 13:19:50\",\"subjectName\":\"数学\",\"teacherGrades\":[7,8,9]},{\"id\":3,\"nickname\":\"陈老师\",\"avatar\":\"\",\"role\":2,\"roleKey\":\"teacher\",\"realName\":\"陈明\",\"subjectId\":1,\"bio\":\"小学语文 · 1-4 年级 · 等待审核\",\"grade\":null,\"vipExpireAt\":\"\",\"auditStatus\":1,\"auditRemark\":\"\",\"profileCompleted\":true,\"status\":1,\"createdAt\":\"2026-12-15 13:19:50\",\"subjectName\":\"语文\",\"teacherGrades\":[1,2,3,4]}],\"page\":1,\"pageSize\":10,\"total\":9,\"hasMore\":false}}"
+    },
+    {
+      "group": "管理员",
+      "name": "老师工作台统计",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"videoCount\":0,\"onlineVideoCount\":0,\"classCount\":0,\"homeworkCount\":0,\"pendingGrade\":0,\"studentCount\":0}}"
+    },
+    {
+      "group": "管理员",
+      "name": "管理员老师模式-我的课程",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":[]}"
+    },
+    {
+      "group": "管理员",
+      "name": "管理员老师模式-我的视频",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":[]}"
+    },
+    {
+      "group": "管理员",
+      "name": "生成上传码（老师能力）",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"code\":\"385751\",\"expiresAt\":\"2026-12-15 13:35:50\",\"webUrl\":\"http://127.0.0.1:3100/upload\"}}"
+    },
+    {
+      "group": "管理员",
+      "name": "管理员创建课程（跨年级）",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"id\":2018,\"subjectId\":1,\"subjectName\":\"语文\",\"teacherId\":9,\"teacherName\":\"平台管理员\",\"grade\":5,\"title\":\"模式测试课程\",\"cover\":\"\",\"intro\":\"test\",\"sort\":0,\"status\":1,\"videoCount\":0,\"createdAt\":\"2026-12-15 13:25:50\",\"updatedAt\":\"2026-12-15 13:25:50\"}}"
+    },
+    {
+      "group": "管理员",
+      "name": "管理员创建班级",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"id\":5011,\"inviteCode\":\"HYHCHB\"}}"
+    },
+    {
+      "group": "管理员",
+      "name": "管理员布置作业",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"id\":6086,\"classId\":5011,\"className\":\"模式测试班级\",\"teacherId\":9,\"teacherName\":\"平台管理员\",\"subjectId\":1,\"subjectName\":\"语文\",\"courseId\":null,\"title\":\"模式测试作业\",\"content\":\"test\",\"attachments\":[],\"deadline\":null,\"status\":1,\"createdAt\":\"2026-12-15 13:25:51\",\"updatedAt\":\"2026-12-15 13:25:51\"}}"
+    },
+    {
+      "group": "管理员",
+      "name": "管理员老师统计包含自己创建的班级/作业",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"videoCount\":0,\"onlineVideoCount\":0,\"classCount\":1,\"homeworkCount\":1,\"pendingGrade\":0,\"studentCount\":0}}"
+    },
+    {
+      "group": "管理员",
+      "name": "不能修改他人班级（归属校验）",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"只有群主可以修改班级\",\"data\":null}}"
+    },
+    {
+      "group": "管理员",
+      "name": "不能以学生身份加入班级",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"只有学生可以加入班级\",\"data\":null}}"
+    },
+    {
+      "group": "管理员",
+      "name": "不能以学生身份提交作业",
+      "pass": true,
+      "detail": "{\"status\":403,\"body\":{\"code\":403,\"msg\":\"只有学生可以提交作业\",\"data\":null}}"
+    },
+    {
+      "group": "管理员-视频权益",
+      "name": "付费单视频直接放行（owner）",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"accessType\":3,\"accessText\":\"单买\",\"accessClass\":\"bg-blue\",\"owner\":true,\"isVip\":false,\"locked\":false,\"allowed\":true,\"timeRequired\":false,\"vipExempt\":false,\"reason\":\"老师/管理员可直接观看\",\"product\":null}}"
+    },
+    {
+      "group": "管理员-视频权益",
+      "name": "系列视频直接放行（owner）",
+      "pass": true,
+      "detail": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"accessType\":2,\"accessText\":\"系列\",\"accessClass\":\"bg-purple\",\"owner\":true,\"isVip\":false,\"locked\":false,\"allowed\":true,\"timeRequired\":false,\"vipExempt\":false,\"reason\":\"老师/管理员可直接观看\",\"product\":null}}"
+    },
+    {
+      "group": "令牌安全",
+      "name": "JWT 仅携带 uid/scope，角色每次由服务端数据库加载",
+      "pass": true,
+      "detail": "{\"uid\":9,\"scope\":\"app\",\"iat\":1797312350,\"exp\":1797917150}"
+    }
+  ],
+  "testData": {
+    "courseId": 2018,
+    "classId": 5011,
+    "homeworkId": 6086
+  }
+}

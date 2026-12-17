@@ -1,0 +1,124 @@
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content" style="color:#26303d;font-weight:600;">作业详情</view>
+</cu-custom>
+
+<view class="edu-page">
+  <view style="padding:24rpx 28rpx 34rpx;background:linear-gradient(135deg,#0081ff,#1cbbb4);color:#fff;">
+    <view class="edu-row" style="margin-bottom:14rpx;">
+      <view class="cu-tag radius" style="background:rgba(255,255,255,.2);color:#fff;">{{homework.subjectName}}</view>
+      <view class="cu-tag radius margin-left-sm" style="background:rgba(255,255,255,.2);color:#fff;">{{displayStatus}}</view>
+    </view>
+    <view style="font-size:38rpx;font-weight:700;line-height:1.4;">{{homework.title}}</view>
+    <view class="edu-sub" style="color:rgba(255,255,255,.82);margin-top:12rpx;">
+      {{homework.className}} · {{homework.teacherName}}
+    </view>
+    <view class="edu-row" style="margin-top:16rpx;color:rgba(255,255,255,.86);font-size:24rpx;">
+      <text class="cuIcon cuIcon-time" style="margin-right:8rpx;"></text>
+      <text>{{homework.deadlineText}}</text>
+    </view>
+  </view>
+
+  <view class="edu-container">
+    <view class="edu-card edu-card-pad">
+      <view class="edu-section-head">
+        <view class="edu-section-title">作业要求</view>
+      </view>
+      <view style="font-size:27rpx;line-height:1.8;color:#4f5b6b;">{{homework.content}}</view>
+
+      <view wx:if="{{attachmentList.length}}" class="edu-img-grid" style="margin-top:18rpx;">
+        <view wx:for="{{attachmentList}}" wx:key="*this" class="edu-img-item" bindtap="previewImage">
+          <text class="cuIcon cuIcon-pic"></text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 学生视角（仅真实学生账号显示提交入口） -->
+    <block wx:if="{{role === 'student' && canSubmit}}">
+      <view wx:if="{{!homework.studentStatus || homework.studentStatus === 'pending'}}" class="edu-card edu-card-pad edu-section">
+        <view class="edu-row">
+          <view class="edu-quick-icon" style="background:linear-gradient(135deg,#fbc97a,#f37b1d);margin-right:18rpx;">
+            <text class="cuIcon cuIcon-edit"></text>
+          </view>
+          <view class="edu-flex1">
+            <view class="edu-list-title" style="font-weight:600;">还没有提交</view>
+            <view class="edu-list-desc">截止前可以修改提交内容</view>
+          </view>
+        </view>
+        <view class="cu-btn block bg-gradual-blue round" style="margin-top:22rpx;" bindtap="goSubmit">去提交作业</view>
+      </view>
+
+      <view wx:if="{{homework.studentStatus === 'submitted'}}" class="edu-card edu-card-pad edu-section">
+        <view class="edu-between">
+          <view class="edu-section-title">我的提交</view>
+          <view class="cu-tag radius bg-orange">等待批改</view>
+        </view>
+        <view style="margin-top:16rpx;font-size:27rpx;line-height:1.7;color:#4f5b6b;">{{mySubmission.content}}</view>
+        <view wx:if="{{mySubmission.images.length}}" class="edu-img-grid" style="margin-top:16rpx;">
+          <view wx:for="{{mySubmission.images}}" wx:key="*this" class="edu-img-item" bindtap="previewImage">
+            <text class="cuIcon cuIcon-pic"></text>
+          </view>
+        </view>
+        <view class="cu-btn block line-blue round" style="margin-top:22rpx;" bindtap="goSubmit">修改提交</view>
+      </view>
+
+      <view wx:if="{{homework.studentStatus === 'graded'}}" class="edu-card edu-card-pad edu-section">
+        <view class="edu-between">
+          <view class="edu-section-title">批改结果</view>
+          <view class="cu-tag radius bg-green">已批改</view>
+        </view>
+        <view class="edu-row" style="margin:20rpx 0;justify-content:center;align-items:flex-end;">
+          <text style="font-size:72rpx;font-weight:700;color:#1cbbb4;line-height:1;">{{mySubmission.score}}</text>
+          <text style="font-size:26rpx;color:#8799a3;margin-left:8rpx;padding-bottom:8rpx;">分</text>
+        </view>
+        <view class="edu-divider"></view>
+        <view class="edu-sub" style="margin-bottom:8rpx;">老师评语</view>
+        <view style="font-size:27rpx;line-height:1.75;color:#4f5b6b;">{{mySubmission.comment}}</view>
+        <view class="edu-divider"></view>
+        <view class="edu-sub" style="margin-bottom:8rpx;">我的答案</view>
+        <view style="font-size:26rpx;line-height:1.7;color:#6b7686;">{{mySubmission.content}}</view>
+      </view>
+    </block>
+
+    <!-- 老师视角 -->
+    <block wx:if="{{role === 'teacher' && canManage}}">
+      <view class="edu-card edu-card-pad edu-section">
+        <view class="edu-section-title">提交情况</view>
+        <view class="edu-row" style="margin-top:20rpx;">
+          <view class="edu-stat-card">
+            <view class="edu-stat-num blue">{{submittedCount}}</view>
+            <view class="edu-stat-label">已提交</view>
+          </view>
+          <view class="edu-stat-card">
+            <view class="edu-stat-num orange">{{totalCount - submittedCount}}</view>
+            <view class="edu-stat-label">未提交</view>
+          </view>
+          <view class="edu-stat-card">
+            <view class="edu-stat-num green">{{pendingGrade}}</view>
+            <view class="edu-stat-label">待批改</view>
+          </view>
+        </view>
+        <view class="cu-btn block bg-gradual-blue round" style="margin-top:24rpx;" bindtap="goSubmissions">查看提交并批改</view>
+        <view class="cu-btn block line-blue round" style="margin-top:16rpx;" bindtap="goHomeworkEdit">编辑作业</view>
+      </view>
+
+      <view class="edu-card edu-card-pad edu-section">
+        <view class="edu-section-title">最近提交</view>
+        <view class="edu-list" style="margin-top:16rpx;box-shadow:none;">
+          <block wx:for="{{submissions}}" wx:key="id">
+            <view class="edu-list-item">
+              <view class="edu-avatar edu-avatar-sm" style="background:{{item.avatarColor}}">{{item.studentShort}}</view>
+              <view class="edu-flex1" style="margin-left:18rpx;">
+                <view class="edu-list-title">{{item.studentName}}</view>
+                <view class="edu-list-desc">{{item.submittedAt}} 提交 · {{item.images}} 张图片</view>
+              </view>
+              <view class="cu-tag radius {{item.status === 1 ? 'bg-green' : 'bg-orange'}}">
+                {{item.status === 1 ? '已批改' : '待批改'}}
+              </view>
+            </view>
+          </block>
+        </view>
+        <view wx:if="{{submissions.length === 0}}" class="edu-empty" style="padding:30rpx 0;">还没有学生提交</view>
+      </view>
+    </block>
+  </view>
+</view>

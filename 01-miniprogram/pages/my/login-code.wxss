@@ -1,0 +1,8 @@
+.edu-code-display {
+  margin: 30rpx 0 18rpx;
+  font-size: 86rpx;
+  font-weight: 800;
+  letter-spacing: 10rpx;
+  color: #0081ff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}

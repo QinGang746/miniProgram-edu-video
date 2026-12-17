@@ -1,0 +1,12 @@
+{
+  "_用途": "本地打包 SQL 发版包时读取；小程序和后端都不读取本文件。",
+  "_修改提示": "路径都相对本工具目录（06-tools/advanced/02-SQL发版工具）；改完直接双击 01-打包SQL.bat 或使用 06-tools/一键部署.bat。",
+  "_字段说明": {
+    "sourceSqlDir": "SQL 源目录。../../../03-sql 表示项目根下的 03-sql；只打包该目录顶层 .sql 文件（按文件名排序），子目录（如 已执行/）自动忽略。",
+    "outputDir": "生成的 wechat-edu-sql-时间.zip 放在哪里。../../../release/sql 表示项目根下的 release/sql。",
+    "dbName": "写进包内 manifest.json 的数据库名；必须与 SQL 里的库名一致。"
+  },
+  "sourceSqlDir": "../../../03-sql",
+  "outputDir": "../../../release/sql",
+  "dbName": "weChat_edu"
+}

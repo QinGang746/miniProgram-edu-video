@@ -1,0 +1,52 @@
+{
+  "_说明": "后台管理系统(07-admin)部署配置；SSH/数据库复用 02-SQL发版工具/02-服务器升级配置.json。",
+  "_字段说明": {
+    "sshConfig": "SSH/数据库配置来源（相对本工具目录）。",
+    "backendConfig": "后端部署配置（复用 remoteBase / publicBaseUrl 等）。",
+    "localProjectDir": "本地项目根目录，../../.. 表示 weChat-edu-video 根。",
+    "sourceDir": "本地后台源码目录。",
+    "outputDir": "本地打包输出目录（release/admin）。",
+    "remoteBase": "服务器项目根目录。",
+    "remoteDir": "服务器后台代码目录（07-admin）。",
+    "remoteScript": "服务器端后台部署脚本路径。",
+    "paths.inbox/backup/done": "上传暂存 / 部署前备份 / 归档目录。",
+    "app.name": "PM2 进程名。",
+    "app.port": "Next 服务监听端口。",
+    "app.hostname": "Next 服务监听地址。",
+    "app.backendBaseUrl": "Next 后端访问 Express API 的地址（服务器本机）。",
+    "publicUrl": "对外访问的后台地址。",
+    "publicLoginUrl": "对外访问的后台登录地址。",
+    "publicHealthUrl": "部署后公网健康检查的接口。",
+    "includeInCodeDeploy": "线上一键部署(代码/代码+SQL)时是否自动包含后台部署。",
+    "options.keepBackups": "服务器保留最近多少个后台代码备份。",
+    "options.npmRegistry": "可选 npm registry（留空使用服务器默认）。"
+  },
+  "sshConfig": "../02-SQL发版工具/02-服务器升级配置.json",
+  "backendConfig": "../03-后端部署工具/01-后端部署配置.json",
+  "localProjectDir": "../../..",
+  "sourceDir": "07-admin",
+  "outputDir": "../../../release/admin",
+  "remoteBase": "/usr/qgTest_miniProgram/weChat-edu-video",
+  "remoteDir": "/usr/qgTest_miniProgram/weChat-edu-video/07-admin",
+  "remoteScript": "/usr/qgTest_miniProgram/weChat-edu-video/admin-deploy/deploy-admin.sh",
+  "paths": {
+    "inbox": "/usr/qgTest_miniProgram/weChat-edu-video/admin-inbox",
+    "backup": "/usr/qgTest_miniProgram/weChat-edu-video/admin-backup",
+    "done": "/usr/qgTest_miniProgram/weChat-edu-video/admin-done"
+  },
+  "app": {
+    "name": "wechat-edu-admin",
+    "port": 3200,
+    "hostname": "127.0.0.1",
+    "backendBaseUrl": "http://127.0.0.1:3100"
+  },
+  "publicUrl": "https://www.qg1601.top/admin/",
+  "publicLoginUrl": "https://www.qg1601.top/admin/login",
+  "publicHealthUrl": "https://www.qg1601.top/api/health",
+  "includeInCodeDeploy": true,
+  "options": {
+    "keepBackups": 5,
+    "npmInstallCommand": "npm install --no-audit --no-fund",
+    "npmRegistry": "https://registry.npmmirror.com"
+  }
+}

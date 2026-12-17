@@ -1,0 +1,515 @@
+#AOCI-CODE-VOLUME: 1
+
+===/<repository>/===
+.gitattributes[CG3T]: F:统一仓库文本按 LF 检出，保证跨平台字节一致与 AOCI 基线匹配 | R:- | A:- | S:文本统一LF检出覆盖Windows默认autocrlf；二进制自动识别不转换
+.gitignore[CG3T]: F:忽略与运行机器绑定的 AOCI MCP 配置文件及备份 | R:- | A:- | S:勿提交 .mcp.json 及备份，其内容与本机环境绑定
+AGENTS.md[SG7S]: F:仓库代理指南：包含 AOCI 认知集成托管区块，说明索引建立/恢复、任务收尾维护与专项流程约定 | R:- | A:- | S:内容位于 aoci:begin 与 aoci:end 托管块之间，由 AOCI 模板渲染，不应手工改写；索引语义以机器签发的 Plan 与指南为准
+README.md[SG7M]: F:项目总览：微课学堂定位与版本、角色模式权限、目录结构、本地运行、部署升级、发布审核与文档索引 | R:code:07-admin/next.config.ts,code:07-admin/package.json,code:07-admin/start-standalone.sh | A:- | S:后台源码在 07-admin、部署于 /admin/ 端口 3200，服务器目录名映射与本地不同属正常；不自动启停 Next 服务，构建与启动由使用者手动执行
+
+===/<repository>/01-miniprogram/===
+app.js[EI8S]: F:小程序全局入口，负责启动初始化、mock 或远程登录、身份视角切换与全局角色状态 | R:code:01-miniprogram/mock/index.js,code:01-miniprogram/config/index.js,code:01-miniprogram/utils/remote.js | A:onLaunch,whenReady,getViewMode,setViewMode,getViewRole,setRole | S:学习/老师/管理员视角仅影响展示与菜单，真实权限由服务端按账号 role 判定；非 mock 下登录失败会回退本地角色并提示网络异常；USE_MOCK 为真时登录走本地 mock
+app.json[FC7T]: F:声明小程序页面路由、自定义导航栏与自定义 tabBar 五个标签页及懒加载配置 | R:code:01-miniprogram/custom-tab-bar/index.js | A:pages/index/index,pages/course/list,pages/homework/list,pages/class/list,pages/my/index | S:tabBar.custom 为 true 时由 custom-tab-bar 组件接管底部导航，navigationStyle=custom 需页面自行渲染 cu-custom；新增页面必须登记到 pages 数组
+app.wxss[CU7L]: F:全局样式入口，导入 ColorUI 并定义 edu-* 设计令牌及页面/卡片/表单/播放器/付费等通用组件样式 | R:code:01-miniprogram/colorui/main.wxss,code:01-miniprogram/colorui/icon.wxss,code:01-miniprogram/colorui/animation.wxss | A:edu-page,edu-card,edu-tabs,edu-hero,edu-mode-switch,edu-img-grid | S:导入顺序为 main、icon、animation；自定义组件需开启 addGlobalClass 才继承全局样式，自定义 tabBar 因样式隔离单独定义图标码点
+project.config.json[FC5T]: F:微信开发者工具项目配置：声明小程序 AppID wxb486689eef6f302c、基础库 3.18.2 及 ES6、压缩、热重载等编译选项。 | R:code:01-miniprogram/project.private.config.json | A:compileType=miniprogram | S:-
+project.private.config.json[FC3T]: F:本地开发私有配置：关闭合法域名校验并开启编译热重载、WXML 调试等选项，用于本地 IP 联调。 | R:code:01-miniprogram/project.config.json | A:- | S:-
+sitemap.json[FC2T]: F:小程序页面索引规则，允许所有页面被微信搜索收录。 | R:- | A:- | S:-
+
+===/<repository>/01-miniprogram/colorui/===
+animation.wxss[LU4S]: F:ColorUI 微动画样式模块，提供 animation-* 类、fade/scale/slide/shake 关键帧及黑白 gif 混合模式 | R:code:01-miniprogram/app.wxss | A:animation-fade,animation-scale-up,animation-slide-top,animation-shake,animation-reverse | S:-
+icon.wxss[LU6L]: F:ColorUI 图标字体样式，声明 cuIcon 字体族、旋转脉冲动画及大量图标类与字符码点映射 | R:code:01-miniprogram/app.wxss,code:01-miniprogram/custom-tab-bar/index.wxss | A:cuIcon,iconfont-spin,iconfont-pulse,cuIcon-back | S:字体来自 at.alicdn.com 外链并内嵌 base64 woff；自定义组件样式隔离时不继承这些码点，需在组件 wxss 重复定义
+main.wxss[LU7L]: F:ColorUI v2.1.4 基础样式库，定义页面色彩变量及按钮/徽章/列表/卡片/表单/模态/布局/背景/文本等通用类 | R:code:01-miniprogram/app.wxss | A:cu-btn,cu-tag,cu-avatar,cu-list,cu-card,cu-modal | S:颜色与渐变以 page 级 CSS 变量定义，边框和底色多用 ::after 伪元素绘制，自定义主题需覆盖对应 --色 变量而非改类名
+
+===/<repository>/01-miniprogram/colorui/components/===
+cu-custom.js[CU6T]: F:自定义导航栏组件逻辑，从全局读取状态栏与胶囊尺寸并提供返回上一页与回首页方法 | R:code:01-miniprogram/app.js,code:01-miniprogram/colorui/components/cu-custom.wxml | A:BackPage,toHome | S:StatusBar/CustomBar/Custom 在组件创建时从 app.globalData 取一次，不随页面切换动态更新
+cu-custom.json[FU3T]: F:声明 cu-custom 为微信自定义组件且无子组件依赖 | R:code:01-miniprogram/colorui/components/cu-custom.js | A:- | S:-
+cu-custom.wxml[CU4T]: F:自定义导航栏模板，按状态栏与胶囊高度渲染背景，提供 backText/content/right 插槽及返回、回首页按钮 | R:code:01-miniprogram/colorui/components/cu-custom.js,code:01-miniprogram/colorui/components/cu-custom.wxss | A:BackPage,toHome | S:isCustom 分支使用 Custom 宽高与 right 偏移对齐微信胶囊按钮，bgImage 通过内联 style 作为背景图
+cu-custom.wxss[CU3T]: F:自定义导航栏空样式占位，视觉样式由全局 cu-* 类提供 | R:code:01-miniprogram/app.wxss | A:- | S:-
+
+===/<repository>/01-miniprogram/config/===
+index.js[FC8T]: F:小程序运行配置，声明正式域名与接口/静态资源/上传地址、登录模式、mock 开关及分片上传参数 | R:code:01-miniprogram/app.js,code:01-miniprogram/utils/api.js,code:01-miniprogram/utils/remote.js | A:BASE_URL,STATIC_BASE_URL,WEB_UPLOAD_URL,AUTH_MODE,USE_MOCK,CHUNK_SIZE | S:正式环境 USE_MOCK=false 且 DEV_ROLE_SWITCH=false，登录走服务端 wx 并隐藏本地角色切换；本地联调需把 BASE_URL 改回 http 内网地址
+
+===/<repository>/01-miniprogram/custom-tab-bar/===
+index.js[CU5T]: F:自定义 tabBar 组件，维护五项底部导航与选中索引并通过 wx.switchTab 切换标签页 | R:code:01-miniprogram/app.json,code:01-miniprogram/custom-tab-bar/index.wxml | A:switchTab | S:selected 不会随路由自动同步，各 tab 页 onShow 需调用 getTabBar().setData({selected}) 更新选中态
+index.json[FU3T]: F:声明自定义 tabBar 为独立组件且无外部组件依赖 | R:code:01-miniprogram/custom-tab-bar/index.js | A:- | S:-
+index.wxml[AU4T]: F:自定义底部导航模板，循环渲染图标与文字项并绑定点击切换事件 | R:code:01-miniprogram/custom-tab-bar/index.js,code:01-miniprogram/custom-tab-bar/index.wxss | A:switchTab | S:列表项通过 class 中的 selected 与 index 比较切换 active 态，图标使用 cuIcon 字体类
+index.wxss[CU4T]: F:自定义底部导航样式，固定底部适配安全区并单独声明五个 tab 图标码点 | R:code:01-miniprogram/custom-tab-bar/index.wxml,code:01-miniprogram/colorui/icon.wxss | A:edu-tabbar,edu-tabbar-item,cuIcon-home,cuIcon-read,cuIcon-form | S:组件样式隔离导致全局 cuIcon 码点不可用，必须在此重复声明 font-family 与图标 before 字符码点，新增 tab 图标需同步补码点
+
+===/<repository>/01-miniprogram/mock/===
+index.js[DD8L]: F:静态演示数据源，提供用户/年级学科/课程视频/班级作业/审核/订单/阅读时长/功能开关与学习计划等 mock 集合 | R:code:01-miniprogram/app.js,code:01-miniprogram/utils/feature.js,code:01-miniprogram/utils/access.js,code:01-miniprogram/pages/index/index.js,code:01-miniprogram/pages/course/list.js,code:01-miniprogram/pages/homework/list.js,code:01-miniprogram/pages/class/list.js,code:01-miniprogram/pages/admin/review.js | A:users,grades,courses,videos,classes,homework | S:featureFlags 的 payment_enabled 默认关闭以隐藏 VIP/系列/单买入口；teacherPending 的 auditStatus=1 表示审核中不能创建班级或上传；submissions 以作业 id 为 key 单独存放；timeConfig 默认 consumeScope 为 vip，仅 VIP 视频扣阅读时长
+
+===/<repository>/01-miniprogram/pages/admin/===
+review.js[AI7S]: F:老师入驻审核页逻辑，按状态筛选申请并支持通过或驳回，兼容 mock 与远程接口双通道 | R:code:01-miniprogram/pages/admin/review.wxml,code:01-miniprogram/pages/admin/review.json,code:01-miniprogram/app.js,code:01-miniprogram/config/index.js,code:01-miniprogram/utils/api.js | A:approve,openReject,submitReject,selectFilter,viewProfile,onRemoteData | S:仅当账号 roleKey 与当前视角均为 admin 才允许进入，否则弹窗提示无权限并返回；非 mock 下通过/驳回调用 POST /admin/teachers/:id/audit，status 2 为通过、3 为驳回，提交后先 refreshRemote 再重载；驳回原因必填
+review.json[FU3T]: F:注册老师审核页的自定义导航栏组件 cu-custom | R:code:01-miniprogram/pages/admin/review.wxml,code:01-miniprogram/colorui/components/cu-custom.js | A:cu-custom | S:-
+review.wxml[AU5S]: F:老师审核页模板，展示审核统计、状态筛选标签、申请卡片及驳回原因弹窗 | R:code:01-miniprogram/pages/admin/review.js,code:01-miniprogram/pages/admin/review.json | A:selectFilter,approve,openReject,submitReject,closeReject,onReasonInput | S:通过/驳回按钮仅在 status===1 显示，其他状态仅显查看资料；驳回弹窗原因输入限 200 字且由 submitReject 校验非空
+
+===/<repository>/01-miniprogram/pages/class/===
+create.js[AU6S]: F:创建班级页逻辑，校验老师身份与名称、生成 6 位邀请码并支持远程或 mock 创建后跳详情 | R:code:01-miniprogram/pages/class/create.wxml,code:01-miniprogram/pages/class/create.json,code:01-miniprogram/utils/guard.js,code:01-miniprogram/utils/api.js,code:01-miniprogram/config/index.js,code:01-miniprogram/utils/grade.js | A:create,refreshCode,copyCode,onGradeChange,onSubjectChange,onLoad | S:进入先调用 ensureTeacherActive 校验老师身份；USE_MOCK 为假时 POST /classes 成功后 refreshRemote 再 redirectTo 班级详情；mock 分支直接 unshift 新班级到内存数组；邀请码字符集排除了 I/O/0/1
+create.json[FU3T]: F:注册创建班级页的自定义导航栏组件 cu-custom | R:code:01-miniprogram/pages/class/create.wxml,code:01-miniprogram/colorui/components/cu-custom.js | A:cu-custom | S:-
+create.wxml[AU4T]: F:创建班级页模板，包含名称/年级/学科/简介/公告表单、邀请码刷新复制与提交按钮 | R:code:01-miniprogram/pages/class/create.js,code:01-miniprogram/pages/class/create.json | A:create,refreshCode,copyCode,onName,onGradeChange,onSubjectChange | S:邀请码仅用于页面展示与复制，远程提交 /classes 的数据只包含名称/年级/学科/简介/公告
+detail.js[AU6S]: F:班级详情页逻辑，按视角与归属计算管理权限，展示班级作业与成员并支持移除成员和归档班级 | R:code:01-miniprogram/pages/class/detail.wxml,code:01-miniprogram/pages/class/detail.json,code:01-miniprogram/config/index.js,code:01-miniprogram/utils/api.js,code:01-miniprogram/app.js,code:01-miniprogram/mock/index.js | A:switchTab,copyCode,goHomeworkEdit,goSubmissions,removeMember,archiveClass | S:canManage 需当前视角为 teacher、账号是管理员或审核通过且班级 teacherId 等于本人；非 mock 下移除成员与归档分别 DELETE /classes/:id/members/:memberId 和 /classes/:id，成功后 refreshRemote 并重载；mock 下成员变更写入 globalData.mock.classMembers
+detail.json[FU3T]: F:注册班级详情页的自定义导航栏组件 cu-custom | R:code:01-miniprogram/pages/class/detail.wxml,code:01-miniprogram/colorui/components/cu-custom.js | A:cu-custom | S:-
+detail.wxml[AU5S]: F:班级详情页模板，展示班级信息/公告/邀请码，按权限区分学生与管理视角并分页签渲染作业和成员 | R:code:01-miniprogram/pages/class/detail.js,code:01-miniprogram/pages/class/detail.json,code:01-miniprogram/templates/cards.wxml | A:switchTab,goHomeworkEdit,copyCode,archiveClass | S:仅 canManage 显示邀请码、布置作业与归档入口；成员数少于 memberTotal 时只展示前几位并提示分页将在接口阶段接入
+join.js[AU5T]: F:加入班级页逻辑，校验学生身份与 6 位邀请码，支持远程 /classes/join 或 mock 查找有效班级加入 | R:code:01-miniprogram/pages/class/join.wxml,code:01-miniprogram/pages/class/join.json,code:01-miniprogram/config/index.js,code:01-miniprogram/utils/api.js,code:01-miniprogram/mock/index.js | A:join,onInput,useDemo,scanCode,onLoad | S:仅学生账号可进入，否则弹窗返回；邀请码自动转大写且必须 6 位；mock 下只匹配 status===1 且未加入的班级，否则提示不存在、已归档或已加入
+join.json[FU3T]: F:注册加入班级页的自定义导航栏组件 cu-custom | R:code:01-miniprogram/pages/class/join.wxml,code:01-miniprogram/colorui/components/cu-custom.js | A:cu-custom | S:-
+join.wxml[AU4T]: F:加入班级页模板，提供 6 位邀请码输入、加入/扫码按钮与演示邀请码快捷填入列表 | R:code:01-miniprogram/pages/class/join.js,code:01-miniprogram/pages/class/join.json | A:join,onInput,useDemo,scanCode | S:点击演示邀请码仅回填输入框，仍需触发加入按钮；静态演示会修改本地 mock 数据
+list.js[AU5T]: F:班级列表页逻辑，按视角角色与审核状态筛选班级并计算成员作业统计及加入创建入口权限 | R:code:01-miniprogram/pages/class/list.wxml,code:01-miniprogram/pages/class/list.json,code:01-miniprogram/app.js,code:01-miniprogram/mock/index.js | A:refresh,goClass,goJoin,goCreate,onShow,onRemoteData | S:canJoin 仅当账号本身为 student；canCreate 需当前视角 teacher 且非 teacherPending 审核中；老师或管理员的学习模式仅只读展示自己创建的在读班级
+list.json[FU3T]: F:注册班级列表页的自定义导航栏组件 cu-custom | R:code:01-miniprogram/pages/class/list.wxml,code:01-miniprogram/colorui/components/cu-custom.js | A:cu-custom | S:-
+list.wxml[AU4T]: F:班级列表页模板，按角色显示标题、加入或创建入口、空状态、班级卡片与老师提醒 | R:code:01-miniprogram/pages/class/list.js,code:01-miniprogram/pages/class/list.json,code:01-miniprogram/templates/cards.wxml | A:goJoin,goCreate,goClass | S:classCard 模板仅在 role 非 student 时传 showCode 显示邀请码；teacherPending 状态提示审核通过后可创建班级
+
+===/<repository>/01-miniprogram/pages/course/===
+detail.js[AU5T]: F:课程详情页逻辑，加载已上架视频并应用付费开关与访问权限装饰，推导相关课程及老师管理权限 | R:code:01-miniprogram/pages/course/detail.wxml,code:01-miniprogram/pages/course/detail.json,code:01-miniprogram/app.js,code:01-miniprogram/utils/access.js,code:01-miniprogram/utils/feature.js,code:01-miniprogram/mock/index.js | A:goVideo,goCourse,goUpload,goVideos,followTeacher,onRemoteData | S:showPayment 关闭时仅保留 accessType 为 0/1 的视频；canManage 需当前视角 teacher、课程 teacherId 等于本人且账号为管理员或审核通过；相关课程仅取同学科同年级最多 2 门
+detail.json[FU3T]: F:注册课程详情页的自定义导航栏组件 cu-custom | R:code:01-miniprogram/pages/course/detail.wxml,code:01-miniprogram/colorui/components/cu-custom.js | A:cu-custom | S:-
+detail.wxml[AU4S]: F:课程详情页模板，展示课程封面、讲师信息、统计、老师管理入口、视频列表与相关课程 | R:code:01-miniprogram/pages/course/detail.js,code:01-miniprogram/pages/course/detail.json,code:01-miniprogram/templates/cards.wxml | A:goVideo,goCourse,goUpload,goVideos,followTeacher | S:老师管理卡片仅在 canManage 时显示；视频项渲染 videoCard 模板，相关课程通过 redirectTo 切换详情
+list.js[AU5T]: F:课程列表页逻辑，按年级与学科筛选已上架课程并结合付费开关过滤可看视频课程，计算提前学与复习状态 | R:code:01-miniprogram/pages/course/list.wxml,code:01-miniprogram/pages/course/list.json,code:01-miniprogram/app.js,code:01-miniprogram/utils/grade.js,code:01-miniprogram/utils/feature.js,code:01-miniprogram/mock/index.js | A:loadData,onGradeChange,selectSubject,goCourse,goSearch,onShow | S:付费开关关闭时只展示至少含 accessType 0/1 视频的课程；提前学/复习标记仅对真实学生账号计算；首页跳转写入的 courseFilterSubject 读取后即被移除
+list.json[FU3T]: F:注册课程列表页的自定义导航栏组件 cu-custom | R:code:01-miniprogram/pages/course/list.wxml,code:01-miniprogram/colorui/components/cu-custom.js | A:cu-custom | S:-
+list.wxml[AU4T]: F:课程列表页模板，包含年级选择器、学科标签栏、提前学/复习提示条与课程卡片列表 | R:code:01-miniprogram/pages/course/list.js,code:01-miniprogram/pages/course/list.json | A:onGradeChange,selectSubject,goCourse,goSearch | S:提前学/复习提示文案随 showPayment 与 isAdvance/isReview 分支变化；课程卡片点击进入课程详情
+
+===/<repository>/01-miniprogram/pages/homework/===
+detail.js[AU6S]: F:作业详情页逻辑，按角色与视角推导管理权限与状态文案，组装附件占位与提交记录并回写本地提交缓存 | R:code:01-miniprogram/pages/homework/detail.wxml,code:01-miniprogram/pages/homework/detail.json,code:01-miniprogram/app.js,code:01-miniprogram/mock/index.js | A:onShow,goSubmit,goSubmissions,goHomeworkEdit,previewImage,onRemoteData | S:canSubmit 仅当前视角为 student 且账号本身是 student；canManage 需视角 teacher、账号管理员或审核通过且作业所属班级归本人；提交页通过 storage 的 submittedHomeworkId 与 submittedContent 回写本页提交状态
+detail.json[FU3T]: F:注册作业详情页的自定义导航栏组件 cu-custom | R:code:01-miniprogram/pages/homework/detail.wxml,code:01-miniprogram/colorui/components/cu-custom.js | A:cu-custom | S:-
+detail.wxml[AU5S]: F:作业详情页模板，展示作业要求、按身份分区的学生提交或批改结果，以及老师提交统计与最近提交 | R:code:01-miniprogram/pages/homework/detail.js,code:01-miniprogram/pages/homework/detail.json | A:goSubmit,goSubmissions,goHomeworkEdit,previewImage | S:学生区须同时满足 role 为 student 且 canSubmit，老师区须 role 为 teacher 且 canManage，避免老师学习模式出现管理入口
+list.js[AU6S]: F:作业列表页逻辑，按视角筛选可见作业并装饰状态文案与筛选键，统计待批改或待提交数量 | R:code:01-miniprogram/pages/homework/list.wxml,code:01-miniprogram/pages/homework/list.json,code:01-miniprogram/app.js,code:01-miniprogram/mock/index.js | A:refresh,selectFilter,applyFilter,goHomework,goHomeworkEdit,goClass | S:老师视角为 teacherPending 时列表为空并提示审核中；老师/管理员筛选键为全部/已发布/待批改/已批改，学生为全部/待提交/已提交/已批改；待批改数按 status===1 的 pendingGrade 累加
+list.json[FU3T]: F:注册作业列表页的自定义导航栏组件 cu-custom | R:code:01-miniprogram/pages/homework/list.wxml,code:01-miniprogram/colorui/components/cu-custom.js | A:cu-custom | S:-
+list.wxml[AU4T]: F:作业列表页模板，展示标题摘要、筛选页签、老师布置入口与作业卡片及空状态 | R:code:01-miniprogram/pages/homework/list.js,code:01-miniprogram/pages/homework/list.json,code:01-miniprogram/templates/cards.wxml | A:selectFilter,goHomeworkEdit,goClass,goHomework | S:布置作业按钮与悬浮 FAB 仅在 role 为 teacher 且非 isPending 时显示；空状态按审核中/老师/学生区分引导
+submit.js[AU7S]: F:作业提交页逻辑，校验学生身份与截止条件，支持最多 9 张图片选择上传，远程逐张上传或 mock 提交并写回存储 | R:code:01-miniprogram/pages/homework/submit.wxml,code:01-miniprogram/pages/homework/submit.json,code:01-miniprogram/app.js,code:01-miniprogram/config/index.js,code:01-miniprogram/utils/api.js,code:01-miniprogram/mock/index.js | A:submit,submitRemote,chooseImage,removeImage,previewImage,onInput | S:仅学生账号可进入；submit 拒绝已结束(status===2)或超过 deadline 的作业，截止时间按字符串把 - 替换为 / 解析；正文与图片不可同时为空；远程先逐张上传 /upload/image 取 relativeUrl 再 POST /homework/:id/submit
+submit.json[FU3T]: F:注册提交作业页的自定义导航栏组件 cu-custom | R:code:01-miniprogram/pages/homework/submit.wxml,code:01-miniprogram/colorui/components/cu-custom.js | A:cu-custom | S:-
+submit.wxml[AU4T]: F:提交作业页模板，包含作业信息、500 字答案输入、最多 9 张图片网格与固定底部提交栏 | R:code:01-miniprogram/pages/homework/submit.js,code:01-miniprogram/pages/homework/submit.json | A:onInput,chooseImage,removeImage,previewImage,submit | S:答案限 500 字、图片限 9 张；缩略图点击预览，删除按钮用 catchtap 阻止冒泡
+
+===/<repository>/01-miniprogram/pages/index/===
+index.js[AU8M]: F:首页逻辑，按视角模式聚合年级视频、继续学习、学习计划、VIP 与付费状态、阅读时长及老师/管理员统计与待办数据 | R:code:01-miniprogram/pages/index/index.wxml,code:01-miniprogram/pages/index/index.json,code:01-miniprogram/app.js,code:01-miniprogram/utils/grade.js,code:01-miniprogram/utils/access.js,code:01-miniprogram/utils/feature.js,code:01-miniprogram/utils/stats.js,code:01-miniprogram/utils/time.js | A:refresh,goSubject,goCourseTab,goClassTab,goReview,onShareAppMessage | S:viewRole 决定首页呈现，老师/管理员切到学习模式时用 studentStats 兜底并隐藏管理数据；plan 仅学习视角返回；showPayment 关闭时过滤非 0/1 视频；goSubject 先写 courseFilterSubject 与 courseFilterGrade 再 switchTab；teacherPending 隐藏班级视频待办
+index.json[FU3T]: F:注册首页的自定义导航栏组件 cu-custom | R:code:01-miniprogram/pages/index/index.wxml,code:01-miniprogram/colorui/components/cu-custom.js | A:cu-custom | S:-
+index.wxml[AU6L]: F:微课学堂首页模板，按学生/老师/管理员三角色分别渲染顶部问候与统计、轮播、学习计划/VIP/阅读时长/学科网格、老师快捷操作与班级作业、管理员审核入口 | R:code:01-miniprogram/templates/cards.wxml,code:01-miniprogram/pages/index/index.js,code:01-miniprogram/app.json | A:goPlan/goVip/goTime/goSubject/goHistory/goVideo 学生入口,goUpload/goClassCreate/goHomeworkEdit/goVideos 老师入口,goReview/goSearch 管理员入口,onGradeChange,goCourseTab,goClassTab/goHomeworkTab | S:模板依赖 templates/cards.wxml 的 videoCard/classCard/homeworkCard/videoRow；各区块由 role 与 roleKey 分别控制；管理员「用户管理/学科配置/轮播管理」目前均绑定 goSearch 占位；非学生顶部显示 viewModeName 并引导去「我的」切换
+
+===/<repository>/01-miniprogram/pages/launch/===
+launch.js[AU5T]: F:启动页入口逻辑，按 launchShown 决定是否播放 1.9 秒动画，enter 中非 mock 等待 app.whenReady 并按 profileCompleted 跳首页或注册页，skip 直接跳过 | R:code:01-miniprogram/app.js,code:01-miniprogram/config/index.js,code:01-miniprogram/pages/launch/launch.wxml | A:onLoad,enter,skip,onUnload | S:非首次直接 enter 不再等动画；skip 会同时写入 launchShown 与 mockProfileDone 后 switchTab 首页；远程登录失败 ok=false 时回落到本地 mockProfileDone 判定
+launch.json[FU2T]: F:启动页配置，usingComponents 为空对象，无自定义组件声明 | R:- | A:- | S:-
+launch.wxml[AU3T]: F:启动页动画模板，展示光斑网格背景、品牌 logo、标题标语、年级/公开视频/班级作业标签与进度条及跳过入口 | R:code:01-miniprogram/pages/launch/launch.js,code:01-miniprogram/pages/launch/launch.wxss | A:skip | S:-
+launch.wxss[CU3S]: F:启动页样式，全屏深蓝渐变配浮动光晕与网格背景、logo 入场脉冲、进度条与多组关键帧动画 | R:code:01-miniprogram/pages/launch/launch.wxml | A:- | S:进度条 loading 动画 1.7s 与 launch.js 中 1900ms 跳转定时需大致对齐
+
+===/<repository>/01-miniprogram/pages/my/===
+about.js[AU3T]: F:关于页逻辑，提供版本号 0.4.0 与构建日期 2026-12-12，copyContact 复制项目标识 weChat-edu-video 并提示 | R:code:01-miniprogram/pages/my/about.wxml | A:copyContact | S:-
+about.json[FU2T]: F:关于页配置，注册 cu-custom 自定义导航组件 | R:code:01-miniprogram/pages/my/about.wxml | A:- | S:-
+about.wxml[AU3T]: F:关于页模板，展示应用图标版本、项目说明、前后端与媒体存储技术信息列表及复制项目标识按钮 | R:code:01-miniprogram/pages/my/about.js | A:copyContact | S:-
+account.js[AU4T]: F:账号资料页，mock 读取 globalData.userInfo 或请求 /user/me 展示用户名昵称手机号，校验手机号后 PUT /user/me 保存并刷新远程资料，支持复制用户名 | R:code:01-miniprogram/utils/api.js,code:01-miniprogram/config/index.js,code:01-miniprogram/pages/my/account.wxml | A:loadProfile,onPhoneInput,savePhone,copyUsername | S:手机号正则先剔除空格连字符与 +86 前缀再匹配；saving 标志防重复提交；mock 保存仅改内存并置 phoneVerified=false
+account.json[FU2T]: F:账号资料页配置，导航标题「账号资料」，usingComponents 为空 | R:- | A:- | S:-
+account.wxml[AU3T]: F:账号资料页模板，展示后台登录用户名与复制按钮、昵称、手机号输入框与绑定/微信验证状态标签及保存按钮 | R:code:01-miniprogram/pages/my/account.js | A:copyUsername,onPhoneInput,savePhone | S:-
+account.wxss[CU1T]: F:账号资料页样式占位文件，仅有文件注释 | R:- | A:- | S:-
+history.js[AU3T]: F:学习记录页，onShow 读取 globalData.mock.learningHistory 渲染列表，点击卡片跳转视频播放页并透传 id | R:code:01-miniprogram/pages/my/history.wxml,code:01-miniprogram/pages/video/play.js | A:onShow,goVideo,onRemoteData | S:-
+history.json[FU2T]: F:学习记录页配置，注册 cu-custom 组件 | R:code:01-miniprogram/pages/my/history.wxml | A:- | S:-
+history.wxml[AU3T]: F:学习记录页模板，空态提示与学习记录卡片列表，展示封面、标题、课程、进度条与更新时间 | R:code:01-miniprogram/pages/my/history.js | A:goVideo | S:-
+index.js[AU6M]: F:「我的」页逻辑，聚合角色/视角模式/VIP/阅读时长/统计，buildMenus 按管理员/老师/学生视角生成菜单，处理模式切换、开发角色预览、年级切换与菜单路由映射 | R:code:01-miniprogram/pages/my/index.wxml,code:01-miniprogram/app.js,code:01-miniprogram/utils/access.js,code:01-miniprogram/utils/time.js,code:01-miniprogram/utils/feature.js,code:01-miniprogram/utils/stats.js,code:01-miniprogram/utils/api.js | A:onShow,buildMenus,onModeChange,switchRole,onMenuTap,onGradeChange | S:非学生切到学习模式只显示学习菜单且不改账号；switchRole 受 DEV_ROLE_SWITCH 守卫正式环境直接返回；非学生切年级只写本地 selectedGrade，学生非 mock 走 PUT /user/grade；class 与 homework 走 switchTab
+index.json[FU2T]: F:「我的」页配置，注册 cu-custom 组件 | R:code:01-miniprogram/pages/my/index.wxml | A:- | S:-
+index.wxml[AU4S]: F:「我的」页模板，渲染用户信息与角色标签、按视角切换的统计区、模式分段切换、审核状态卡、开发预览角色与菜单列表及关于入口 | R:code:01-miniprogram/pages/my/index.js | A:onModeChange,switchRole,onMenuTap,onGradeChange,goRegister,goAbout | S:开发预览角色区与注册入口仅 showRolePreview 为真时显示；审核状态卡仅在 roleKey 为 teacher 且 auditStatus 非 2 时显示
+login-code.js[AU4T]: F:后台登录验证码页，mock 返回固定 123456 或请求 /auth/login-code 获取验证码与剩余秒数，倒计时归零自动刷新，支持复制与立即刷新 | R:code:01-miniprogram/utils/api.js,code:01-miniprogram/config/index.js,code:01-miniprogram/pages/my/login-code.wxml | A:onShow,fetchCode,applyCode,startCountdown,copyCode,refreshNow | S:startCountdown 每秒递减且到 0 调用 fetchCode；onHide 与 onUnload 均需 clearTimer；displayCode 缺省按前 3 后 3 位拼接
+login-code.json[FU2T]: F:登录验证码页配置，导航标题「登录验证码」，usingComponents 为空 | R:- | A:- | S:-
+login-code.wxml[AU3T]: F:登录验证码页模板，大号展示 6 位验证码、加载/错误/倒计时文本、复制与立即刷新按钮及使用说明 | R:code:01-miniprogram/pages/my/login-code.js | A:copyCode,refreshNow | S:-
+login-code.wxss[CU2T]: F:登录验证码页样式，定义验证码大号等宽字体展示类 edu-code-display | R:code:01-miniprogram/pages/my/login-code.wxml | A:- | S:-
+purchases.js[AU4T]: F:我的已购页，feature 支付开关关闭时提示并返回，开启后筛选当前用户 status=1 的权益映射为 VIP/系列/单视频卡片并响应跳转 | R:code:01-miniprogram/utils/access.js,code:01-miniprogram/utils/feature.js,code:01-miniprogram/pages/my/purchases.wxml | A:onShow,loadData,goItem,goVip,onRemoteData | S:未开启支付时 onShow 弹提示后延时 navigateBack；按 target 分别跳 pages/vip/vip、course/detail、video/play
+purchases.json[FU2T]: F:我的已购页配置，注册 cu-custom 组件 | R:code:01-miniprogram/pages/my/purchases.wxml | A:- | S:-
+purchases.wxml[AU3T]: F:我的已购页模板，渲染 VIP 有效期卡、无购买记录空态与已购权益卡片列表及静态演示说明 | R:code:01-miniprogram/pages/my/purchases.js | A:goItem,goVip | S:-
+purchases.wxss[CU1T]: F:我的已购页样式占位文件，仅有文件注释 | R:- | A:- | S:-
+
+===/<repository>/01-miniprogram/pages/plan/===
+plan.js[AU5S]: F:学习计划页，读取 mock.studyPlan 计算分数/周时长/周视频完成度，编辑学科目标分日期时长视频数并校验，mock 写内存或远程 POST/PUT /study-plan 保存 | R:code:01-miniprogram/pages/plan/plan.wxml,code:01-miniprogram/utils/grade.js,code:01-miniprogram/utils/api.js,code:01-miniprogram/utils/id.js,code:01-miniprogram/config/index.js,code:01-miniprogram/app.js | A:loadPlan,toggleEdit,save,onSubjectChange,onDailyChange,onWeeklyChange | S:目标分数限制 1~150；无计划时自动进入 editing 且年级按 user.grade 或 selectedGrade 或 8 兜底；远程有 studyPlan.id 走 PUT 否则 POST
+plan.json[FU2T]: F:学习计划页配置，注册 cu-custom 组件 | R:code:01-miniprogram/pages/plan/plan.wxml | A:- | S:-
+plan.wxml[AU4S]: F:学习计划页模板，查看态展示头部目标与三条进度条、计划详情，编辑态提供学科/目标分数/日期/每日时长/每周视频表单及保存取消 | R:code:01-miniprogram/pages/plan/plan.js | A:toggleEdit,save,onSubjectChange,onDateChange,onDailyChange,onWeeklyChange | S:查看态仅在 !editing 且有 plan 时渲染，无计划直接进入编辑态；日期选择器用 mode=date
+plan.wxss[CU1T]: F:学习计划页样式占位文件，仅有文件注释 | R:- | A:- | S:-
+
+===/<repository>/01-miniprogram/pages/register/===
+register.js[AU6M]: F:注册与完善资料页，支持学生/老师身份、头像昵称默认兜底、老师多选任教年级与邀请码校验；mock 改 mock 用户并切角色，非 mock 调 completeProfile 后按 auditStatus 落 teacher 或 teacherPending | R:code:01-miniprogram/pages/register/register.wxml,code:01-miniprogram/utils/profile.js,code:01-miniprogram/utils/grade.js,code:01-miniprogram/utils/api.js,code:01-miniprogram/config/index.js,code:01-miniprogram/app.js | A:onLoad,selectRole,toggleTeacherGrade,submit,submitRemote,goAdminReview | S:mock 教师邀请码固定 EDU2026；任教年级至少保留一个；未填昵称自动生成随机昵称；成功写入 mockProfileDone 与 launchShown；isFirst 由 options.first==='1' 决定
+register.json[FU2T]: F:注册页配置，注册 cu-custom 组件 | R:code:01-miniprogram/pages/register/register.wxml | A:- | S:-
+register.wxml[AU4S]: F:注册页模板，按 submitted 切换待审核状态页与表单，表单按学生/老师展示头像昵称、年级或真实姓名学科年级多选与邀请码 | R:code:01-miniprogram/pages/register/register.js | A:selectRole,onChooseAvatar,onNickname,onGradeChange,toggleTeacherGrade,submit | S:isFirst 时标题为完善资料并隐藏返回；submitted 为真显示审核中卡片与修改资料/先去逛逛入口
+
+===/<repository>/01-miniprogram/pages/teacher/===
+homework-edit.js[AU5S]: F:布置与编辑作业页，ensureTeacherActive 守卫后加载老师已发布班级与待编辑作业回填，选择最多 9 张附件图，校验班级标题要求后用 mock 或 POST/PUT /homework 保存 | R:code:01-miniprogram/utils/guard.js,code:01-miniprogram/utils/api.js,code:01-miniprogram/utils/id.js,code:01-miniprogram/config/index.js,code:01-miniprogram/pages/teacher/homework-edit.wxml | A:onLoad,publish,chooseImage,removeImage,onDateChange,onTimeChange | S:ensureTeacherActive 失败直接返回；附件上限 9 张；远程 deadline 拼为 YYYY-MM-DD HH:mm:00 且 status=1；编辑按 options.id 回填
+homework-edit.json[FU2T]: F:布置作业页配置，注册 cu-custom 组件 | R:code:01-miniprogram/pages/teacher/homework-edit.wxml | A:- | S:-
+homework-edit.wxml[AU3T]: F:布置与编辑作业模板，含班级选择、标题、截止日期时间、800 字要求文本框、九宫格附件与底部固定提交栏 | R:code:01-miniprogram/pages/teacher/homework-edit.js | A:onClassChange,onTitleInput,onDateChange,chooseImage,removeImage,publish | S:-
+submissions.js[AU5S]: F:提交与批改页，按作业加载提交并按待批改/已批改/全部筛选与统计，弹层校验 0~100 分后 mock 同步状态和待批改数或远程 POST 批改接口 | R:code:01-miniprogram/utils/guard.js,code:01-miniprogram/utils/api.js,code:01-miniprogram/config/index.js,code:01-miniprogram/pages/teacher/submissions.wxml | A:onLoad,applyFilter,selectFilter,openGrade,submitGrade,onRemoteData | S:批改分数须 0~100；仅由待批改转已批改时递减 pendingGrade 并加一 graded；未找到指定作业回退 mock.homework[0]
+submissions.json[FU2T]: F:提交与批改页配置，注册 cu-custom 组件 | R:code:01-miniprogram/pages/teacher/submissions.wxml | A:- | S:-
+submissions.wxml[AU4S]: F:提交与批改页模板，展示作业头部三统计、状态筛选 Tab、提交卡片含内容图片分数评语及底部批改弹层 | R:code:01-miniprogram/pages/teacher/submissions.js | A:selectFilter,openGrade,closeGrade,onScoreInput,onCommentInput,submitGrade | S:卡片按钮的 data-index 是筛选后 list 下标，openGrade 直接按该下标取 list 项而非 allSubmissions
+upload.js[AU6L]: F:上传视频页，ensureTeacherActive 校验与 canUpload 审核态控制，加载老师年级课程并可新建，选择封面和视频后 mock 模拟进度或真实 2MB 分片上传（init/chunk/complete），另生成 6 位电脑上传码 | R:code:01-miniprogram/utils/guard.js,code:01-miniprogram/utils/grade.js,code:01-miniprogram/utils/api.js,code:01-miniprogram/utils/id.js,code:01-miniprogram/config/index.js,code:01-miniprogram/pages/teacher/upload.wxml | A:onLoad,createCourse,startRealUpload,publish,publishReal,refreshPcCode | S:管理员免审核而老师需 auditStatus=2；系列或单视频权限须填价格且 0 元视为免费；真实分片用 FileSystemManager 切片写临时文件后上传并 unlink；mock 上架同步 mock.products
+upload.json[FU2T]: F:上传视频页配置，注册 cu-custom 组件 | R:code:01-miniprogram/pages/teacher/upload.wxml | A:- | S:-
+upload.wxml[AU4S]: F:上传视频页模板，含审核中卡片、年级与课程选择及新建课程、标题简介、权限类型与价格、封面、视频文件与进度、电脑上传码和说明 | R:code:01-miniprogram/pages/teacher/upload.js | A:toggleCourseForm,createCourse,onAccessChange,chooseCover,startUpload,publish | S:仅权限类型为系列或单视频（accessIndex 2 或 3）时显示价格输入；canUpload 为假时只显示审核中卡片
+videos.js[AU4S]: F:我的视频页，ensureTeacherActive 守卫后筛选当前老师视频生成统计并按全部/已上架/草稿/已下架过滤，确认弹窗切换上下架并双向同步 mock 数据 | R:code:01-miniprogram/utils/guard.js,code:01-miniprogram/pages/teacher/videos.wxml,code:01-miniprogram/app.js | A:onShow,refresh,applyFilter,toggleStatus,goUpload,onRemoteData | S:状态映射 all 为 null、online=1、draft=0、offline=2；上下架在 1 与 2 间互换并同时更新 allList 与 mock.teacherVideos；编辑暂为提示占位
+videos.json[FU2T]: F:我的视频页配置，注册 cu-custom 组件 | R:code:01-miniprogram/pages/teacher/videos.wxml | A:- | S:-
+videos.wxml[AU3T]: F:我的视频页模板，展示视频总数播放量、已上架草稿已下架统计卡、状态 Tab、视频卡片含编辑与上下架操作及悬浮上传按钮 | R:code:01-miniprogram/pages/teacher/videos.js | A:selectFilter,toggleStatus,editVideo,goUpload | S:-
+
+===/<repository>/01-miniprogram/pages/time/===
+time.js[AU5S]: F:阅读时长页，展示时长余额、广告与任务列表及最近 6 条时长流水，mock 调用 time.claimTask 或远程 POST /time/tasks/:id/claim 领取，另提供演示将余额设为 1 分钟 | R:code:01-miniprogram/utils/time.js,code:01-miniprogram/utils/feature.js,code:01-miniprogram/utils/api.js,code:01-miniprogram/config/index.js,code:01-miniprogram/pages/time/time.wxml | A:refresh,selectTask,onPrimary,watchAd,doTask,claimRemote | S:已完成任务拒绝再次领取；非 mock 统一走 claimRemote；showDemo 取反 USE_MOCK 控制低余额演示入口
+time.json[FU2T]: F:阅读时长页配置，注册 cu-custom 组件 | R:code:01-miniprogram/pages/time/time.wxml | A:- | S:-
+time.wxml[AU3T]: F:阅读时长页模板，展示橙色头图沙漏余额、任务横滑卡、主领取按钮、任务列表、时长流水与规则说明 | R:code:01-miniprogram/pages/time/time.js | A:selectTask,onPrimary,doTask,setLowBalance | S:-
+time.wxss[CU3M]: F:阅读时长页样式，定义橙色主题头图、沙漏发光、任务横滑卡选中与完成态、渐变主按钮、流水收支配色及规则卡 | R:code:01-miniprogram/pages/time/time.wxml | A:- | S:-
+
+===/<repository>/01-miniprogram/pages/video/===
+play.js[AU7L]: F:视频播放页，按 id 加载并用 access.decorateVideo 判定锁态与阅读时长需求，生成相关推荐，模拟计时播放与时长消费、远程会话心跳、学习进度记录，支持支付解锁与时长耗尽看广告 | R:code:01-miniprogram/utils/access.js,code:01-miniprogram/utils/time.js,code:01-miniprogram/utils/feature.js,code:01-miniprogram/config/index.js,code:01-miniprogram/utils/api.js,code:01-miniprogram/pages/video/play.wxml | A:onLoad,refreshAccess,startTimer,stopTimer,buyUnlock,showTimeExhausted | S:支付关闭时 accessType 2/3 且非拥有者强制锁定并隐藏解锁文案；仅老师视角且 owner 显示管理入口；播放中权益失效即停表；远程每 5 秒心跳 deltaSeconds=5，exhausted 时停止播放
+play.json[FU3T]: F:视频播放页组件配置，注册 ColorUI 自定义导航栏组件 cu-custom，供页面渲染返回导航。 | R:code:01-miniprogram/pages/video/play.wxml | A:cu-custom | S:-
+play.wxml[AU6S]: F:视频播放页模板：展示播放器与模拟进度、锁定时长遮罩、按权限显示解锁/VIP 支付卡片、课程入口、收藏分享笔记与相关视频列表。 | R:code:01-miniprogram/pages/video/play.json,code:01-miniprogram/templates/cards.wxml | A:togglePlay,onAction,goCourse,buyUnlock,goVip,goUpload | S:播放按钮仅 !locked 时显示；locked 时显示遮罩与解锁区；支付卡片条件为 showPayment 或 accessType===1，系列/单视频不在此处购买
+
+===/<repository>/01-miniprogram/pages/vip/===
+vip.js[AU4T]: F:全站 VIP 页逻辑：按 payment_enabled 开关守卫入口，筛选上架 VIP 套餐按价格排序，处理模拟支付与真实下单支付两条路径。 | R:code:01-miniprogram/utils/access.js,code:01-miniprogram/utils/feature.js,code:01-miniprogram/utils/api.js,code:01-miniprogram/config/index.js | A:onShow,selectPlan,buy,onRemoteData | S:payment_enabled 关闭时提示并 navigateBack；USE_MOCK 为 false 时依次 POST /orders 与 /orders/{orderNo}/pay 并 app.refreshRemote()，否则本地 activateVip
+vip.json[FU3T]: F:全站 VIP 页组件配置，注册 ColorUI 自定义导航栏组件 cu-custom。 | R:code:01-miniprogram/pages/vip/vip.wxml | A:cu-custom | S:-
+vip.wxml[AU4T]: F:全站 VIP 页模板：展示 VIP 有效期与权益列表、套餐选择卡片、开通/续费按钮及 mock 支付说明。 | R:code:01-miniprogram/pages/vip/vip.js | A:selectPlan,buy | S:-
+vip.wxss[FU2T]: F:全站 VIP 页样式占位文件，仅含一行注释，未定义实际样式规则。 | R:- | A:- | S:-
+
+===/<repository>/01-miniprogram/templates/===
+cards.wxml[LU5S]: F:通用 WXML 模板库：提供视频卡片、视频行、班级卡片、作业卡片、统计卡、空状态与成员行等可复用模板。 | R:code:01-miniprogram/pages/video/play.wxml | A:videoCard,videoRow,classCard,homeworkCard,statCard,emptyState | S:模板内绑定的 goVideo、goClass、goHomework、removeMember 等事件需由引入页面定义同名方法，否则触发运行期报错
+
+===/<repository>/01-miniprogram/utils/===
+access.js[DB7M]: F:客户端视频权益与模拟支付工具：判定 VIP/系列/单视频解锁与老师归属，装饰视频访问信息，生成模拟订单、权益与 VIP 开通。 | R:code:01-miniprogram/utils/time.js,code:01-miniprogram/utils/id.js | A:getVideoAccess,decorateVideo,isOwner,unlockVideo,activateVip,getVipStatus | S:管理员 role=9 恒为 owner；老师需 role=2 且 auditStatus=2 且 teacherId 匹配；同一用户同 type/refId 权益只保留一条并更新有效期；系列 refId=courseId、单视频 refId=video.id
+api.js[IN6T]: F:小程序网络请求封装：统一拼接 BASE_URL、从本地存储读取 apiToken 注入 Authorization，解析 code=0 业务响应，含登录与上传方法。 | R:code:01-miniprogram/config/index.js | A:request,devLogin,wxLogin,completeProfile,uploadFile,getToken | S:仅 body.code===0 视为成功并 resolve data；HTTP 或业务 401 时清除 apiToken 并 reject；uploadFile 返回字符串需手动 JSON.parse
+feature.js[DC4T]: F:支付入口功能开关辅助：从 globalData.mock.featureFlags 查找 payment_enabled 判断前端是否展示购买/VIP 入口。 | R:code:01-miniprogram/utils/remote.js | A:getFlag,isPaymentEnabled | S:仅当 flag 存在且 Number(flag.enabled)===1 时视为开启
+grade.js[DB4T]: F:年级学科映射辅助：按年级取年级项、名称、学段、索引与可选学科列表，并判定提前学与复习年级。 | R:code:01-miniprogram/utils/remote.js | A:getGradeItem,getGradeName,getGradeIndex,getSubjectsForGrade,isAdvanceGrade,isReviewGrade | S:-
+guard.js[MI5T]: F:静态演示用老师管理权限守卫：校验当前视角为老师模式且老师账号审核通过，否则弹窗提示并返回上一页。 | R:code:01-miniprogram/app.js | A:ensureTeacherActive | S:仅 app.getViewRole()==='teacher' 放行（含管理员老师模式）；roleKey 为 teacher 且 auditStatus 不等于 2 时拦截；真实权限由服务端中间件兜底
+id.js[CD2T]: F:本地 mock 用单调递增 ID 生成器：同一毫秒内递增序号并拼接，避免 Date.now() 冲突。 | R:code:01-miniprogram/utils/access.js | A:nextId | S:-
+profile.js[DU3T]: F:未授权微信昵称/头像时的兜底资料生成：按种子稳定生成随机昵称、头像颜色与首字简称。 | R:code:01-miniprogram/utils/remote.js | A:randomNickname,randomAvatarColor,shortNameOf,defaultProfile | S:-
+remote.js[IN8L]: F:小程序远程数据层：登录或采用登录态后并发拉取学科/年级/课程/视频/商品/权益/时长等接口，映射写入 globalData.mock 并通知当前页刷新。 | R:code:01-miniprogram/utils/api.js,code:01-miniprogram/utils/profile.js,code:01-miniprogram/config/index.js | A:hydrate,login,adopt,refresh,notify,mapUser | S:login 用 remoteLoginPromise 防并发重复登录，AUTH_MODE=mock 走 devLogin 否则 wx.login 换 code；hydrate 用 safe() 失败回退空值并用 replaceArray 全量重写 mock 集合；按角色拉取：teacher/admin 拉 /teacher/* 与 /courses 合并，admin 再拉 /admin/teachers 与 /admin/stats 且只拉本人作业提交；role 由服务端 role+auditStatus 推导；完成后置 remoteReady 并调当前页 onRemoteData 或首页 onShow
+stats.js[DA3T]: F:老师工作台统计：按用户 ID 从 mock 班级/作业/视频实时汇总视频数、上架视频数、班级数、作业数、待批改数与学生数。 | R:code:01-miniprogram/utils/remote.js | A:getTeacherStats | S:-
+time.js[DB7S]: F:阅读时长与观看权益辅助：维护时长账户余额与流水、领取每日任务，判定 VIP 视频免时长或按播放扣减并给出播放前预检。 | R:code:01-miniprogram/utils/access.js,code:01-miniprogram/utils/remote.js | A:getVideoTimeState,getPrecheck,consumeTick,consumeSeconds,addTime,claimTask | S:仅 accessType=1（VIP）视频需阅读时长，VIP 到期时间未过则免时长；非 VIP 需余额大于 0；consumeTick 每秒调用但不写流水，logConsume 批量记录；任务达 dailyLimit 后拒绝领取
+
+===/<repository>/02-web/===
+README.md[SU3T]: F:02-web 目录说明：h5 旧网页版与 upload 电脑上传页的用途、共用 API 与数据库、部署目录与访问路径。 | R:code:02-web/h5/README.md,code:02-web/upload/index.html | A:- | S:-
+
+===/<repository>/02-web/h5/===
+README.md[SU3T]: F:H5 网页版说明：功能列表、访问码登录接口、文件结构、线上部署目录与 Nginx 配置，以及与管理后台、小程序共用开关的关系。 | R:code:02-web/h5/app.js,code:02-web/h5/index.html | A:POST /api/auth/web-login | S:-
+app.js[AU8L]: F:原生 JS 单页 H5 网页版：hash 路由渲染登录、首页、课程、视频播放、班级、作业、我的与管理后台，直连同源 /api。 | R:code:02-web/h5/index.html,code:02-web/h5/style.css,code:02-web/h5/README.md | A:render,renderHome,renderVideo,renderClasses,renderAdmin,api | S:viewRole 映射：学生恒为 student，老师仅 mode=manage 才映射 admin 其余 teacher，管理员 mode 为 manage/teacher/study；renderAdmin 要求 role===9 且 viewRole()==='admin' 否则跳 #/home；api 遇 401 调 clearSession；播放器播放时 startSession 后仅在 timeRequired 且非 exempt 时每 5 秒 heartbeat deltaSeconds=5，pause/ended 调 endSession 并保存进度，beforeunload 用 sendBeacon 结束；loadFeatures 管理员读 /admin/features 其他人读 /ai/config，payment_enabled 关闭时隐藏 accessType 2/3 与 locked 购买内容
+index.html[EU3T]: F:H5 单页应用入口 HTML：提供 #app 挂载节点与 toast 容器，引入 style.css 和 app.js。 | R:code:02-web/h5/app.js,code:02-web/h5/style.css | A:- | S:-
+style.css[CU4M]: F:H5 网页版样式：CSS 变量主题、顶栏导航、网格/卡片/徽章/列表组件、登录页、视频播放器、开关与 toast 及响应式布局。 | R:code:02-web/h5/index.html,code:02-web/h5/app.js | A:- | S:-
+
+===/<repository>/02-web/upload/===
+app.js[AU7M]: F:电脑上传页脚本：校验 6 位上传码兑换 uploadToken，按年级/学科/课程联动筛选，5MB 分片上传后合并创建草稿视频。 | R:code:02-web/upload/index.html,code:02-web/upload/style.css | A:POST /upload/ticket/redeem,POST /upload/init,POST /upload/chunk,POST /upload/complete | S:file: 协议下 API_BASE 为 http://127.0.0.1:3100/api 否则同源 /api；CHUNK_SIZE 为 5MB；须为 video/* 且不超过 500MB；accessType 为 2 或 3 时必须填写不低于 0 的价格；complete 未返回 videoId 视为草稿创建失败
+index.html[EU4S]: F:电脑上传页 HTML：两步式界面包含 6 位上传码输入、视频信息表单、拖拽选择区、文件信息、进度条、上传按钮与成功提示。 | R:code:02-web/upload/app.js,code:02-web/upload/style.css | A:code-panel,upload-panel,dropzone,file,grade,access | S:-
+style.css[CU4L]: F:电脑上传页样式：品牌主题、步骤卡片、上传码输入、表单网格、拖拽区、文件信息、进度条、成功提示与移动端响应式。 | R:code:02-web/upload/index.html | A:- | S:-
+
+===/<repository>/03-sql/===
+README.md[SD4T]: F:03-sql 目录说明：SQL 按文件名顺序执行、顶层 *.sql 参与部署打包、已执行/ 子目录归档忽略，以及本地命令与发版包结构。 | R:code:03-sql/已执行/edu-01-建库建表.sql,code:03-sql/edu-04-升级-20261216-后台管理系统登录.sql | A:- | S:工具仅读取顶层 *.sql，已执行/ 不参与打包；服务器以文件名加 sha256 前缀标记跳过已执行内容，执行后归档由人工移动
+demo-accounts.md[SD3T]: F:Demo 测试账号与数据清单：AUTH_MODE=mock 下可 dev-login 的老师与学生 openid、8 个演示班级邀请码及基础种子账号。 | R:code:03-sql/已执行/edu-02-演示数据.sql | A:- | S:-
+edu-04-升级-20261216-后台管理系统登录.sql[PI4T]: F:增量升级脚本：为 weChat_user 增加 username（回填 u{id} 并建唯一索引）与 phone_verified、phone 普通索引，并新建后台会话与登录日志表。 | R:code:03-sql/已执行/edu-01-建库建表.sql,code:04-docs/03-数据库与接口.md | A:weChat_user,weChat_admin_session,weChat_admin_login_log | S:通过 information_schema 判断列或索引是否存在再 PREPARE 执行，可重复执行且兼容 MySQL 5.5；phone 允许重复仅建普通索引 idx_phone
+
+===/<repository>/03-sql/已执行/===
+edu-01-建库建表.sql[PD9L]: F:微课学堂数据库初始化脚本：创建 weChat_edu 库与 27 张业务表，并写入学科、年级、年级学科映射、VIP 套餐、阅读时长任务、功能开关与白名单种子。 | R:code:03-sql/已执行/edu-02-演示数据.sql,code:03-sql/已执行/edu-03-升级-20261213.sql,code:03-sql/edu-04-升级-20261216-后台管理系统登录.sql,code:04-docs/03-数据库与接口.md | A:weChat_user,weChat_video,weChat_class,weChat_homework,weChat_product,weChat_time_account | S:兼容 MySQL 5.5：不使用 JSON 类型与 DATETIME 默认值，时间由服务端写入，JSON 以 TEXT 存储，不建物理外键，可重复执行（CREATE TABLE IF NOT EXISTS 与 INSERT IGNORE）；视频 status 0草稿/1上架/2下架/3已删除，access_type 0免费/1VIP/2系列/3单视频；学习记录 uk_user_video、提交 uk_homework_student、班级 uk_invite_code、上传码 uk_code；本脚本已含 upload_session.video_id 但不含 edu-04 的后台登录字段，新库需再执行 edu-04
+edu-02-演示数据.sql[PD3T]: F:本地演示种子数据：写入 dev_* 用户、老师任教年级、课程、视频、商品、权益、班级、成员、作业提交、时长账户、轮播与学习记录。 | R:code:03-sql/已执行/edu-01-建库建表.sql | A:weChat_user,weChat_course,weChat_video,weChat_class,weChat_homework,weChat_product | S:仅本地或测试环境使用，依赖先执行 edu-01；全部 INSERT IGNORE 幂等。
+edu-03-升级-20261213.sql[PD3T]: F:增量升级脚本：为 weChat_upload_session 幂等添加 video_id 字段并更新 status 注释为 0上传中/1已完成/2失败/3合并中。 | R:code:03-sql/已执行/edu-01-建库建表.sql | A:weChat_upload_session | S:新库执行 edu-01 已含该字段；通过 information_schema 判列幂等添加。
+
+===/<repository>/04-docs/===
+00-文档索引.md[SG5T]: F:04-docs 顶层文档导航与维护约定：系统组成速览、v1.1 关键变化、文档清单、子目录说明、按角色选读与产物命名规则。 | R:code:04-docs/01-需求分析.md,code:04-docs/02-系统设计.md,code:04-docs/03-数据库与接口.md,code:04-docs/04-部署与实施计划.md | A:- | S:子目录测试报告/截图/备份不在顶层整理范围；重新生成产物不覆盖旧产物需新增日期或 -vN 副本；旧功能文档保留并顶部标注历史或已移除
+01-需求分析.md[SB7L]: F:需求分析文档：定义微课学堂定位与目标、角色及三种视角模式权限矩阵、老师审核与后台登录、核心业务流程、优先级与验收标准。 | R:code:04-docs/00-文档索引.md,code:04-docs/02-系统设计.md,code:04-docs/03-数据库与接口.md,code:04-docs/04-部署与实施计划.md | A:- | S:视角模式只影响页面展示与菜单，接口权限始终按服务端真实角色、审核状态与资源归属判定；管理员不能以学生身份加入班级或提交作业；AI 相关页面已于 2026-12-15 从小程序移除
+02-系统设计.md[SB7L]: F:系统设计文档：描述总体架构、技术选型、小程序 27 页地图与模式差异、后端鉴权与分片上传、数据库概览、关键时序与部署拓扑。 | R:code:04-docs/00-文档索引.md,code:04-docs/01-需求分析.md,code:04-docs/03-数据库与接口.md,code:04-docs/04-部署与实施计划.md | A:- | S:业务权限与数据规则集中在 05-server，07-admin 经 BFF 调 Express 仅做展示与会话；模式切换不是安全边界；SQL 保持 MySQL 5.5 兼容；登录验证码为 HMAC-SHA256 10 分钟时间槽且两端共享 LOGIN_CODE_SECRET
+03-数据库与接口.md[SD8L]: F:数据库与接口设计文档：约定 weChat_edu 表结构字段索引、接口路径与错误码、权限与数据过滤规则、索引查询说明及初始化种子。 | R:code:03-sql/已执行/edu-01-建库建表.sql,code:03-sql/edu-04-升级-20261216-后台管理系统登录.sql,code:04-docs/02-系统设计.md,code:04-docs/00-文档索引.md | A:/api/auth,/api/user,/api/courses,/api/videos,/api/homework,/api/admin | S:数据库保持 MySQL 5.5 兼容：无 JSON 类型、无 DATETIME 默认值、JSON 存 TEXT、唯一索引字段不超过 190 字符、不建物理外键；表名统一 weChat_ 前缀，Windows 下可能显示小写；视频 status=3 预留软删；接口统一返回 {code,msg,data} 且 code=0 成功；视角模式不是安全边界
+04-部署与实施计划.md[SV6M]: F:部署与实施计划：说明本地/服务器目录对照、本地开发与数据库初始化、一键部署菜单、Nginx 配置、环境变量、备份监控故障处理与上线检查清单。 | R:code:04-docs/00-文档索引.md,code:03-sql/edu-04-升级-20261216-后台管理系统登录.sql,code:04-docs/02-系统设计.md | A:- | S:代码目录与媒体目录分离，仅 /static/edu 映射到 /usr/qgTest_miniProgram/edu；SQL 保持 MySQL 5.5 兼容且部署只执行 03-sql 顶层 .sql；生产写库前必须先备份；约定不自动启停 Next 服务
+05-操作手册.md[SG6L]: F:微课学堂 v1.1 运维与使用手册：本地环境启动、小程序导入配置、学生/老师/管理员操作、数据库升级、一键部署与常见问题排查 | R:code:04-docs/08-发布前检查与微信上线清单.md,code:04-docs/10-动态配置说明.md,code:04-docs/09-版本升级说明.md,code:06-tools/一键部署.bat,code:05-server/src/app.js | A:本地启动,小程序导入配置,测试命令,一键部署升级 | S:按约定不自动启停/重启 Next 服务，07-admin 构建与启动由使用者手动执行；后台与后端必须共用相同的 JWT_SECRET 与 LOGIN_CODE_SECRET；正文只描述当前代码，历史设计见 00-文档索引
+06-年级学习计划与付费设计.md[SB5M]: F:年级与学科映射、学生年级与老师多年级、学习计划及视频权限（免费/VIP/系列/单视频）与 mock 支付的数据结构设计 | R:code:04-docs/07-阅读时长与AI功能设计.md,code:05-server/src/routes/studyPlan.js,code:05-server/src/services/access.js,code:05-server/src/services/payments.js | A:GET /api/study-plan,POST /api/orders,GET /api/entitlements,GET /api/grades/:grade/subjects | S:MVP 约定一个学生同时只有一个进行中计划；系列=现有 course；VIP 不包含系列/单视频，系列与单视频不能靠阅读时长替代购买；文中接口为规划稿，实现以 05-server 路由为准
+07-阅读时长与AI功能设计.md[SB5M]: F:阅读时长账户/任务/观看会话设计稿；AI 解题、AI 批改与功能开关白名单已于 2026-12-15 按微信审核要求从小程序移除，仅作历史记录 | R:code:04-docs/已移除页面备份-20261215/ai/solve.js,code:04-docs/已移除页面备份-20261215/features.js,code:05-server/src/routes/time.js,code:05-server/src/routes/ai.js | A:POST /api/time/session/start,POST /api/time/session/heartbeat,POST /api/time/session/end,GET /api/time/tasks | S:AI 解题/AI 批改/功能开关与白名单部分仅作历史设计，不再作为小程序的开发或发版依据；端内已移除相关页面且 weChat_feature_flag 仅保留 payment_enabled
+08-发布前检查与微信上线清单.md[SV6M]: F:发布前检查清单：线上域名/Nginx/PM2、数据库 edu-04、审核整改、合法域名、支付方案、隐私指引、教育类目及上线步骤 | R:code:04-docs/09-版本升级说明.md,code:04-docs/10-动态配置说明.md,code:04-docs/12-【操作】新增微信管理员账号.md,code:05-server/src/routes/auth.js | A:微信后台合法域名配置,免费版 payment_enabled=0,线上执行 edu-04 SQL,真机回归测试 | S:正式发布前建议先发免费版（payment_enabled=0）；MOCK_PAY=false 时 /api/orders/:orderNo/pay 直接报错、/api/pay/notify 未配置商户证书返回 501；3100/3200 建议仅本机监听
+09-版本升级说明.md[SV4S]: F:微课学堂 1.1.0 发版与微信提审文案：上传备注短/长版、学生/老师/管理员更新说明、审核功能说明、发版前检查与版本记录 | R:code:04-docs/05-操作手册.md,code:04-docs/08-发布前检查与微信上线清单.md,code:05-server/src/routes/auth.js | A:上传备注短版,上传备注长版,提交审核说明,发版前检查清单 | S:当前 1.1.0 为审核整改版，免费内容版不涉及支付；版本号变更需同步检查清单
+10-动态配置说明.md[SC5S]: F:说明哪些业务配置可动态修改（payment_enabled、数据库内容、服务器 .env）及哪些必须发版（小程序代码配置、域名、类目），含审核期注意事项 | R:code:04-docs/05-操作手册.md,code:04-docs/08-发布前检查与微信上线清单.md,code:05-server/src/routes/catalog.js,code:05-server/.env.example | A:GET /api/features 开关读取,weChat_feature_flag.payment_enabled,服务端共享密钥,07-admin/.env.local 构建配置 | S:小程序端已无功能开关页，payment_enabled 只能改数据库并经 GET /api/features 生效；LOGIN_CODE_SECRET 修改需 05-server 与 07-admin 同步并重启，否则现有验证码立即变化
+12-【操作】新增微信管理员账号.md[SI6M]: F:将微信号设为小程序管理员 role=9 的操作指南：获取 openid、方式 A UPDATE 已有用户、方式 B INSERT、ADMIN_OPENIDS 说明、验证与回滚 | R:code:05-server/src/routes/auth.js,code:05-server/src/middleware/auth.js,code:03-sql/edu-04-升级-20261216-后台管理系统登录.sql | A:POST /api/auth/wx-login,UPDATE weChat_user,ADMIN_OPENIDS,PM2 restart wechat-edu-api | S:ADMIN_OPENIDS 只在该 openid 首次微信登录且数据库无记录时决定自动创建的角色，已有用户不会被自动升级，必须执行 UPDATE；管理员自动创建后 profile_completed=0 需补更新
+13-【设计】后台管理系统设计.md[SI6L]: F:微课学堂后台管理系统（07-admin）设计稿：Next.js BFF 架构、用户名/手机号+6 位验证码登录、会话表、角色模式菜单矩阵、页面规划与部署方案 | R:code:05-server/src/routes/auth.js,code:05-server/src/middleware/auth.js,code:05-server/src/routes/admin.js,code:05-server/src/config.js,code:05-server/src/app.js | A:POST /api/auth/login,GET /api/auth/me,/api/backend/[...path],GET /api/auth/login-code,GET /api/admin/users | S:模式切换只是前端展示视角不是安全边界，真实权限仍由 Express 按 role 与资源归属判定；手机号不建唯一索引，登录按验证码反查候选账号，多命中返回 AMBIGUOUS_ACCOUNT；验证码为 HMAC 时间槽算法两端需一致
+
+===/<repository>/04-docs/01-测试报告-20261213/===
+01-测试报告-202612131318.html[TQ4L]: F:2026-12-13 后端与静态页面回归测试报告 HTML：记录 50 项检查全部通过、API/安全边界/前端静态/Demo 数据结果、自动修复与已知限制。 | R:code:04-docs/00-文档索引.md | A:- | S:-
+02-真实接口联调测试报告.html[TQ4M]: F:2026-12-13 小程序真实接口联调测试报告 HTML：记录 USE_MOCK=false 接入本地 API 与 MySQL 后 94 项检查通过、写接口落库与 5 项修复。 | R:code:04-docs/00-文档索引.md | A:- | S:-
+
+===/<repository>/04-docs/01-测试报告-20261213/03-原始日志/===
+db-counts.txt[TQ2T]: F:测试原始日志：记录本地 weChat_edu 的 users=5、tables_count=27、videos=5、classes=3 计数结果。 | R:- | A:- | S:-
+health.json[TQ2T]: F:健康检查接口原始响应快照：code=0、msg=ok、data.status=ok、data.db=true。 | R:- | A:- | S:-
+web-upload-dom.html[TQ3S]: F:测试原始日志：无头浏览器抓取的电脑上传页渲染后 DOM 快照，含两步式上传界面完整标记。 | R:code:02-web/upload/index.html | A:- | S:静态抓取快照，非实际运行页面。
+web-upload-http.txt[TQ2T]: F:测试原始日志：记录电脑上传页 HTTP 访问状态 upload_page=200。 | R:- | A:- | S:-
+
+===/<repository>/04-docs/02-页面截图/20261215-v2-三种模式切换/===
+截图清单.md[SU3T]: F:2026-12-15 三种模式切换版小程序页面截图清单，按管理员、老师、学生分组列出 51 张 PNG 文件名。 | R:code:04-docs/00-文档索引.md | A:- | S:-
+
+===/<repository>/04-docs/03-测试报告-模式权限-20261215/===
+api-result.json[TQ5M]: F:模式权限测试 API 权限矩阵结果 JSON：按登录、学生、老师、待审核老师、管理员等分组记录 57 项接口权限断言通过情况与返回详情。 | R:code:04-docs/03-测试报告-模式权限-20261215/测试报告.html | A:- | S:-
+frontend-result.json[TQ5M]: F:模式权限测试小程序前端结果 JSON：按学生、老师模式、管理员三模式与学习模式等分组记录 55 项菜单与页面可见性断言。 | R:code:04-docs/03-测试报告-模式权限-20261215/测试报告.html | A:- | S:-
+h5-result.json[TQ5S]: F:模式权限测试 H5 网页版结果 JSON：记录老师在老师/学习模式、管理员三模式与学生视角下页面渲染、入口显示与 #/admin 拦截共 25 项断言。 | R:code:02-web/h5/app.js,code:04-docs/03-测试报告-模式权限-20261215/测试报告.html | A:- | S:-
+测试报告.html[TQ6L]: F:模式切换与权限隔离测试报告 HTML：汇总角色模式矩阵、发现修复项（前端模式越界、H5 viewRole 缺陷）以及 API 57、小程序 55、H5 25 项结果。 | R:code:04-docs/03-测试报告-模式权限-20261215/api-result.json,code:04-docs/03-测试报告-模式权限-20261215/frontend-result.json,code:04-docs/03-测试报告-模式权限-20261215/h5-result.json,code:04-docs/00-文档索引.md | A:- | S:未发现后端接口越权：模式仅客户端展示状态，JWT 只含 uid/scope，服务端每次按数据库真实 role 判定；D1/D2 已修复：showManage 仅老师模式、guard 模式守卫、H5 仅 manage 映射 admin
+
+===/<repository>/04-docs/已移除页面备份-20261215/ai/===
+solve.js[AA3S]: F:已移除的 AI 解题小程序页备份：功能开关校验 ai_solver、题目图片上传、/ai/solve 请求与 mock 演示回复 | R:code:04-docs/已移除页面备份-20261215/ai/solve.wxml,code:04-docs/已移除页面备份-20261215/ai/solve.wxss | A:onLoad,send,replyRemote,chooseImage | S:仅备份留档，不在小程序打包目录，不参与编译
+solve.json[FU2T]: F:已移除 AI 解题页的页面配置，仅声明 cu-custom 自定义导航组件 | R:code:04-docs/已移除页面备份-20261215/ai/solve.js | A:usingComponents,cu-custom | S:备份文件，不参与小程序编译
+solve.wxml[AU2T]: F:已移除 AI 解题页的 WXML 模板：聊天消息气泡、思考中动画、快捷提问、图片预览与输入栏 | R:code:04-docs/已移除页面备份-20261215/ai/solve.js | A:useQuick,chooseImage,removeImage,onInput,send,previewImage | S:页面事件处理器须与 solve.js 方法同名
+solve.wxss[FU2M]: F:已移除 AI 解题页的 WXSS 样式：顶部渐变头、聊天气泡、输入栏固定底部与安全区适配 | R:code:04-docs/已移除页面备份-20261215/ai/solve.wxml | A:.ai-page,.ai-bubble,.ai-input-bar,.ai-dot | S:-
+
+===/<repository>/04-docs/已移除页面备份-20261215/===
+features.js[AC4S]: F:已移除的管理员「功能开关」页备份：展示 AI/支付开关与白名单，按 mock/真实分别调用 /admin/features 接口维护 | R:code:04-docs/已移除页面备份-20261215/features.wxml,code:04-docs/已移除页面备份-20261215/features.json | A:toggleFlag,toggleWhitelist,refresh,onLoad | S:页面受 SHOW_FEATURE_SWITCH 与 role=9 双重限制；已按审核要求移除仅作备份留档
+features.json[FU2T]: F:已移除功能开关页的页面配置，仅声明 cu-custom 自定义导航组件 | R:code:04-docs/已移除页面备份-20261215/features.js | A:usingComponents,cu-custom | S:备份文件，不参与小程序编译
+features.wxml[AU2T]: F:已移除功能开关页的 WXML 模板：开关卡片、白名单用户/角色/年级选择与说明提示 | R:code:04-docs/已移除页面备份-20261215/features.js | A:selectFlag,toggleFlag,toggleUser,toggleRole,toggleGrade,goSolve | S:备份文件，不在小程序打包目录
+features.wxss[FU1T]: F:已移除功能开关页的空 WXSS 占位文件，仅含页面样式路径注释 | R:code:04-docs/已移除页面备份-20261215/features.wxml | A:- | S:-
+
+===/<repository>/05-server/===
+.env.example[FC6T]: F:后端环境变量模板：端口、数据库、JWT/登录验证码密钥、微信登录、管理员 openid、上传限制、AI 与微信支付配置 | R:code:05-server/src/config.js,code:05-server/README.md,code:05-server/src/routes/auth.js,code:05-server/src/routes/upload.js | A:PORT,AUTH_MODE,LOGIN_CODE_SECRET,MEDIA_ROOT,MOCK_PAY | S:AUTH_MODE 默认 mock 会开启 dev-login，生产必须改 wx；MOCK_PAY=true 才允许模拟支付；部署在 Nginx 后 TRUST_PROXY 设为 1 以便按真实 IP 限流
+.gitignore[CV2T]: F:后端 Git 忽略规则：忽略依赖目录、.env、媒体存储、日志及日志文件但保留 logs/.gitkeep | R:code:05-server/package.json | A:- | S:-
+README.md[SG5S]: F:后端 API 启动与说明文档：快速启动、演示数据、环境变量、媒体目录约定、接口分组、关键业务规则与部署提示 | R:code:05-server/src/app.js,code:05-server/scripts/smoke.js,code:05-server/scripts/edge-check.js,code:05-server/scripts/generate-demo-data.js,code:05-server/.env.example | A:npm run db:init,npm run demo:data,/api/health,node scripts/smoke.js | S:README 关键规则与源码一致：老师写操作需 role=2 且 audit_status=2 且资源归属本人；截止后提交返回 3001、已批改重复提交返回 3002；上传码一次性 10 分钟过期
+ecosystem.config.js[FV5T]: F:PM2 进程配置：以 fork 模式单实例启动 wechat-edu-api（src/server.js），生产环境与日志、内存重启限制 | R:code:05-server/package.json,code:05-server/README.md,code:05-server/src/app.js | A:wechat-edu-api,PM2 fork,max_memory_restart 300M | S:进程名固定 wechat-edu-api，部署脚本与 pm2 restart 按此名操作
+package.json[FV4T]: F:后端 npm 清单：定义 3100 服务启动脚本、db:init/db:seed/demo:data 与测试脚本及 express/mysql2/multer 等依赖 | R:code:05-server/ecosystem.config.js,code:05-server/scripts/db.js,code:05-server/scripts/generate-demo-data.js,code:05-server/src/app.js | A:npm run dev,npm run db:init,npm run db:seed,npm run demo:data,npm run test:api | S:dev 使用 node --watch src/server.js；engines 要求 Node.js>=18
+
+===/<repository>/05-server/scripts/===
+check-miniprogram.js[TQ3T]: F:小程序静态检查脚本：node --check 校验 JS 语法、JSON 解析、app.json 页面文件齐全、配置项与开发引用扫描 | R:code:01-miniprogram/app.json,code:01-miniprogram/config/index.js | A:JS 语法校验,JSON 解析校验,页面文件齐全校验,配置项校验,开发引用扫描 | S:配置校验断言 SHOW_AI 与 SHOW_FEATURE_SWITCH 为 false
+db.js[OD5T]: F:数据库脚本入口：init 执行 edu-01 建库建表、seed 执行 edu-02 演示数据、upgrade 按文件名顺序执行 03-sql 顶层全部 .sql | R:code:05-server/package.json,code:05-server/README.md,code:05-server/src/config.js | A:node scripts/db.js init,node scripts/db.js seed,node scripts/db.js upgrade | S:upgrade 只执行 03-sql 顶层 .sql 并忽略 已执行/ 子目录，按文件名排序，先 CREATE DATABASE IF NOT EXISTS；init 不指定 database、seed 指定 database
+demo-check.js[TQ4S]: F:demo 数据端到端校验脚本：核对数据规模，验证 demo 老师/学生/管理员登录、课程班级作业链路及上传码生成与批改 | R:code:05-server/src/db.js,code:05-server/scripts/generate-demo-data.js,code:05-server/scripts/smoke.js | A:demo:data 规模断言,/auth/dev-login,/homework 提交与批改,/admin/stats | S:需后端已启动且生成 demo 数据（AUTH_MODE=mock），依赖固定账号 demo_teacher_1102/demo_student_1026 与邀请码 DEMO02
+edge-check.js[TQ4M]: F:后端安全边界回归脚本：未登录 401、上传 token 隔离、越权创建、并发支付幂等、分片/上传码边界、草稿可见性与 AI 任务归属 | R:code:05-server/src/routes/upload.js,code:05-server/src/routes/payments.js,code:05-server/src/routes/homework.js | A:POST /upload/ticket/redeem,POST /orders/:orderNo/pay,POST /upload/init,POST /ai/solve | S:需在干净 seed 数据上执行并直接改库（课程状态/上传码过期），依赖固定课程 101、班级 501，失败后应恢复
+frontend-check.js[TQ3T]: F:小程序页面真实接口联调脚本：模拟 wx 环境加载页面并调用后端，覆盖作业提交、时长、计划、播放会话、建班、上传与后台审核 | R:code:05-server/scripts/frontend-page-smoke.js,code:01-miniprogram/app.js | A:pages/homework/submit.js,pages/time/time.js,pages/plan/plan.js,pages/video/play.js,pages/teacher/upload.js | S:强制 AUTH_MODE=mock、USE_MOCK=false 并打印结果
+frontend-mode-check.js[TU4M]: F:小程序角色/模式前端测试：以模拟 wx 加载页面，验证学生/老师/管理员在 学习/老师/管理员模式 下的首页、菜单、入口可见性与模式守卫 | R:code:01-miniprogram/app.js,code:01-miniprogram/config/index.js,code:01-miniprogram/app.json | A:app.setRole,app.setViewMode,app.getViewRole,pages/my/index.js,pages/teacher/upload.js | S:依赖本地 3100 后端与 AUTH_MODE=mock，断言弹窗标题与菜单 key 并直接 require 页面文件
+frontend-page-smoke.js[TU3T]: F:小程序 28 个页面入口冒烟脚本：模拟 wx 环境按学生/老师/管理员依次加载课程、作业、班级、我的、老师与管理页面，检查无运行期异常 | R:code:01-miniprogram/app.js,code:05-server/scripts/frontend-check.js | A:app.onLaunch,app.setRole,pages/index/index.js,pages/homework/submit.js | S:仅检查页面加载不抛错，不校验返回数据
+generate-demo-data.js[XD4L]: F:生成/重置演示数据脚本：清理 demo ID 段后事务写入 52 用户、15 课程、8 班级、作业提交、商品订单权益、学习与时长数据、SVG 封面横幅，并输出 03-sql/demo-accounts.md | R:code:05-server/src/db.js,code:05-server/src/config.js,code:05-server/scripts/demo-check.js,code:03-sql/demo-accounts.md | A:npm run demo:data,ensureCovers,seeded,dateText | S:仅清理 1000-1999 等 demo ID 段，不影响 dev_student/dev_teacher/dev_admin 基础种子账号，可重复执行
+h5-mode-check.js[TU3M]: F:H5 网页版模式切换自动化检查：启动静态代理与 Chrome Headless CDP，验证老师/管理员/学生在各模式下的页面文案、模式切换及 /admin 路由拦截 | R:code:02-web/h5/index.html,code:05-server/src/routes/auth.js | A:createProxy,/api/auth/web-login,localStorage qg_web_view_mode,CDP Runtime.evaluate | S:依赖本机 Chrome 路径与固定 WEB_KEY，硬编码端口 3201/9223
+mode-permission-test.js[TI5S]: F:后端角色/模式权限矩阵测试：以学生、老师、待审核老师、管理员分别验证业务接口放行与拒绝、视频权益判定及 JWT 仅含 uid/scope | R:code:05-server/src/middleware/auth.js,code:05-server/src/routes/teacher.js,code:05-server/src/routes/homework.js,code:05-server/src/routes/upload.js | A:POST /auth/dev-login,GET /videos/203/access,PUT /admin/features/ai_solver,POST /admin/teachers/1107/audit | S:依赖 AUTH_MODE=mock 与固定种子 ID（班级 5001、视频 3001/3002/3003、待审核老师 1107），并会在库中创建测试课程/班级/作业；JWT 载荷断言无 role 字段
+smoke.js[TQ5S]: F:后端端到端冒烟脚本：覆盖健康检查、三种角色登录、年级学科、VIP 视频与时长扣减、学习计划、建班作业、分片上传、图片、AI 与功能开关 | R:code:05-server/src/app.js,code:05-server/src/routes/time.js,code:05-server/src/routes/homework.js,code:05-server/src/routes/upload.js,code:05-server/src/routes/ai.js | A:GET /health,POST /time/session/heartbeat,POST /upload/ticket/redeem,POST /ai/solve,PUT /admin/features/ai_solver | S:需先启动后端并连上 MySQL；会创建测试班级/作业/视频，并临时关闭再恢复 ai_solver 开关及白名单，建议仅本地或测试库运行
+
+===/<repository>/05-server/src/===
+app.js[AN6T]: F:Express 应用装配：健康检查、/static/edu 与 /upload 静态托管、注册 auth/user/catalog/courses 等路由，并挂载 404 与统一错误处理 | R:code:05-server/src/middleware/error.js,code:05-server/src/routes/auth.js,code:05-server/src/routes/upload.js,code:05-server/src/routes/homework.js,code:05-server/src/config.js | A:GET /api/health,express.static /static/edu,express.static /upload,/api/auth,/api/admin | S:/upload 静态目录优先取 02-web/upload，服务器旧目录 04-web-upload 作为回退；/static/edu 映射 config.mediaRoot 并设 7 天缓存；catalog 与 payments 路由挂在 /api 前缀
+config.js[FC6T]: F:后端配置加载：读取 .env（override），解析端口、数据库、JWT、认证模式、管理员 openid、模拟支付、媒体与上传限制、AI 及登录验证码参数 | R:code:05-server/.env.example,code:05-server/src/middleware/auth.js,code:05-server/src/routes/auth.js,code:05-server/src/routes/upload.js,code:05-server/src/routes/time.js | A:dotenv,config.jwt,config.upload,config.loginCode,config.time.heartbeatMaxDelta | S:dotenv 使用 override:true 会覆盖已有环境变量；JWT_SECRET 与 LOGIN_CODE_SECRET 有开发默认值，生产必须显式配置；MEDIA_ROOT 缺失时回退到 05-server/storage
+db.js[PD6T]: F:MySQL 连接池与访问封装：导出 pool、query、one、transaction（自动提交/回滚/释放连接）与 health 连通性检查 | R:code:05-server/src/config.js,code:05-server/scripts/db.js,code:05-server/scripts/generate-demo-data.js | A:mysql2.createPool,query,one,transaction,health | S:config.db 使用 dateStrings:true 与 timezone:local，查询返回字符串日期；transaction 的回调接收独立连接 conn，异常自动回滚并释放连接
+server.js[ER6T]: F:服务启动入口：生产环境校验 JWT_SECRET、初始化并检查数据库、监听端口并处理 SIGINT/SIGTERM 优雅关闭 | R:code:05-server/src/app.js,code:05-server/src/config.js,code:05-server/src/db.js | A:main,shutdown | S:生产环境 JWT_SECRET 含 dev-only 时拒绝启动；关闭超时 10 秒强制 exit(1)；启动失败 exit(1)
+
+===/<repository>/05-server/src/middleware/===
+auth.js[EI7S]: F:鉴权中间件：签发/校验小程序 JWT 与上传 token，加载数据库用户并拦截禁用账号，提供 role 校验及老师/管理员权限守卫 | R:code:05-server/src/config.js,code:05-server/src/routes/auth.js,code:05-server/src/routes/classes.js,code:05-server/src/routes/homework.js | A:signToken,signUploadToken,authRequired,optionalAuth,uploadAuth,requireTeacherActive | S:JWT 仅携带 uid 与 scope，每次请求从数据库重载用户与角色；scope=upload 的 token 不能访问业务接口（仅 uploadAuth 接受）；requireTeacherActive 允许管理员 role=9 免审核，老师 role=2 须 audit_status=2
+error.js[EG4T]: F:Express 统一错误中间件：将 ApiError 转为业务码、Multer 上传错误映射为 2002，并兜底 500 与 404 JSON 响应 | R:code:05-server/src/app.js,code:05-server/src/routes/upload.js | A:notFoundHandler,errorHandler,ApiError,MulterError | S:业务错误默认 HTTP 200 由 code 区分；Multer LIMIT_FILE_SIZE 映射 code 2002
+
+===/<repository>/05-server/src/routes/===
+admin.js[AI7M]: F:管理员后台接口：平台统计、老师列表与审核、用户列表/筛选/统计/启禁、功能开关与白名单维护，路由器整体要求管理员 role=9 | R:code:05-server/src/middleware/auth.js,code:05-server/src/services/features.js,code:05-server/src/utils/serialize.js,code:05-server/src/utils/http.js | A:GET /stats,GET /teachers,POST /teachers/:id/audit,GET /users,PUT /users/:id/status,/features/:key/whitelist | S:管理员不能审核或禁用自己：审核自己返回 badRequest、PUT /users/:id/status 对 role=9 一律拒绝；用户列表对 openid 脱敏并附带全表统计；白名单写入用 ON DUPLICATE KEY UPDATE 重新启用
+ai.js[AA5S]: F:AI 解题与批改接口：按功能开关/白名单放行，调用 OpenAI-compatible 服务或 mock 生成解题步骤与批改建议，任务结果内存保存 1 小时并限创建者查看 | R:code:05-server/src/config.js,code:05-server/src/services/features.js,code:05-server/src/middleware/auth.js | A:GET /config,POST /solve,POST /grade,GET /tasks/:id | S:ai_solver/ai_grading 开关关闭时仅白名单可用的判定由 features.isFeatureEnabled 完成；AI 批改仅 role=2（须审核通过）或 role=9；任务存进程内 Map，provider 失败降级 mock 并附 providerError
+auth.js[AI8M]: F:认证路由：开发登录 dev-login、访问码 web-login、微信 wx-login（jscode2session 与管理员 openid 建号）、登录验证码 login-code、完善资料与 me 接口 | R:code:05-server/src/middleware/auth.js,code:05-server/src/services/loginCode.js,code:05-server/src/config.js,code:05-server/src/utils/serialize.js | A:POST /dev-login,POST /web-login,POST /wx-login,GET /login-code,POST /complete-profile,GET /me | S:dev-login 仅在 AUTH_MODE=mock 开放；wx-login 首次建号按 ADMIN_OPENIDS 决定 role=9 否则 1 并回写 username=u{id}，被禁用账号返回 1003；老师注册需教师邀请码且按 AUTO_APPROVE_TEACHER 决定 audit_status 并事务重写任教年级；login-code 响应加 Cache-Control:no-store
+catalog.js[AG5T]: F:公共字典路由：学科列表、年级字典、按年级查开设学科、首页轮播，以及仅返回 payment_enabled 的前端公共功能开关接口 | R:code:05-server/src/app.js,code:05-server/src/utils/serialize.js,code:05-server/src/routes/admin.js | A:GET /subjects,GET /grades,GET /grades/:grade/subjects,GET /banners,GET /features | S:GET /features 只查询 weChat_feature_flag 中 payment_enabled 一条并固定返回 key/name/enabled/desc，不复用管理员开关列表；挂载在 /api 前缀
+classes.js[AB7M]: F:班级路由：按角色返回班级列表、老师创建/修改/归档/重置邀请码、学生邀请码加入、成员分页与移除，含班级访问与成员计数重算 | R:code:05-server/src/middleware/auth.js,code:05-server/src/routes/homework.js,code:05-server/src/utils/http.js | A:GET /,POST /,POST /join,GET /:id,PUT /:id,DELETE /:id/members/:uid | S:只有 role=1 学生能加入班级，老师只能在任教年级建班（管理员不限），邀请码格式 ^[A-Z0-9]{6,8}$；建班/改班/归档/重置码/移成员均校验 teacher_id 归属；成员移除为软删 status=0 并重算 member_count；GET /:id 仅老师或管理员可见 inviteCode
+courses.js[AB7S]: F:课程路由：公开列表/详情（含视频权益装饰与隐藏 videoUrl）、老师创建/修改/上下架/删除课程，校验年级学科映射与任教年级归属 | R:code:05-server/src/services/access.js,code:05-server/src/middleware/auth.js,code:05-server/src/utils/serialize.js,code:05-server/src/routes/homework.js | A:GET /,GET /:id,POST /,PUT /:id,DELETE /:id | S:管理员 role=9 创建课程不受任教年级限制；下架课程仅管理员或课程作者可见；课程下仍有 status<>3 视频时禁止删除；详情列表统一删除 videoUrl 字段，仅保留权益装饰结果
+homework.js[AB8M]: F:作业路由：按角色分页列表与统计、老师布置/修改/删除作业、学生提交与重复提交控制、老师查看提交列表与批改，含班级成员与归属校验 | R:code:05-server/src/middleware/auth.js,code:05-server/src/routes/classes.js,code:05-server/src/utils/serialize.js,code:05-server/src/utils/date.js | A:GET /,POST /,GET /:id,POST /:id/submit,GET /:id/submissions,POST /submissions/:sid/grade | S:只有 role=1 学生可提交；已关闭/截止返回 3001，已批改(status=1)返回 3002；提交用 ON DUPLICATE KEY UPDATE 覆盖未批改提交；只有班级 teacher_id 本人可布置与批改、且课程须本人且年级与班级一致；删除作业要求无任何提交；管理员可看全部但布置仍须是班级 owner
+learning.js[AD5T]: F:学习记录路由：上报视频进度（取最大值 upsert、>=95% 记为完成）、查询最近未完成继续学习与学习历史分页 | R:code:05-server/src/routes/time.js,code:05-server/src/app.js,code:05-server/src/middleware/auth.js | A:POST /record,GET /continue,GET /history | S:进度上报仅接受 status=1 的视频，watched=min(progress,duration)，更新时 progress/duration/finished 取 GREATEST；/continue 仅返回 finished=0 且视频仍上架的最近一条
+payments.js[AB6S]: F:商品/订单/支付/权益路由：查询商品、创建订单（系列/单视频去重拥有）、mock 支付事务、权益列表与未配置证书的支付回调占位 | R:code:05-server/src/services/payments.js,code:05-server/src/services/access.js,code:05-server/src/config.js,code:05-server/src/middleware/auth.js | A:GET /products,POST /orders,POST /orders/:orderNo/pay,POST /pay/notify,GET /entitlements | S:MOCK_PAY=false 时 /orders/:orderNo/pay 直接 badRequest；支付在事务内 SELECT ... FOR UPDATE 锁订单，已支付订单返回 alreadyPaid 不重复授予权益；/pay/notify 未配置 WXPAY_MCH_ID/WXPAY_API_V3_KEY 恒返回 501
+studyPlan.js[AB5S]: F:学习计划路由：查询当前进行中计划与进度、创建计划（自动归档旧计划）、修改计划字段，进度由作业平均分与近 7 天学习记录计算 | R:code:05-server/src/routes/learning.js,code:05-server/src/routes/homework.js,code:05-server/src/middleware/auth.js | A:GET /,POST /,PUT /:id | S:GET 只取 status=1 最新一条；POST 在同一事务先把该用户 status=1 的计划改为 2（已归档）再插入新计划，故一个学生同时仅一个进行中计划；目标分数范围 (0,150]，周目标分钟按 daily_minutes*5 估算
+teacher.js[AB6S]: F:老师工作台路由：老师统计、我的视频/课程列表、任教年级查询与修改，待审核老师返回全 0 统计占位 | R:code:05-server/src/middleware/auth.js,code:05-server/src/routes/courses.js,code:05-server/src/routes/upload.js | A:GET /stats,GET /videos,GET /courses,GET /grades,PUT /grades | S:待审核老师(role=2,audit_status!=2)访问 /stats 返回全 0 占位而非 403，访问 /videos 与 /courses 则被 requireTeacherActive 拒绝；管理员 role=9 可查看与使用；PUT /grades 仅管理员可通过 teacherId 改他人，普通老师只能改自己
+time.js[AB7M]: F:阅读时长路由：账户余额、每日任务列表与事务领取（按日限次写流水）、观看会话开始/心跳扣减（VIP 与作者免扣）/结束及时长流水分页 | R:code:05-server/src/services/access.js,code:05-server/src/config.js,code:05-server/src/middleware/auth.js,code:05-server/src/routes/learning.js | A:GET /account,GET /tasks,POST /tasks/:id/claim,POST /session/start,POST /session/heartbeat,POST /session/end | S:心跳单次增量被 clamp 到 config.time.heartbeatMaxDelta（默认 30 秒），扣减在事务内锁 weChat_time_account；仅 access_type=1 且非 VIP 非作者会扣时长；余额扣至 0 时会话 status 置 2 后心跳返回 exhausted；任务领取按 task_date 当日计数校验 daily_limit
+upload.js[AG7M]: F:分片上传路由：初始化/分片校验/状态/原子合并/取消、图片直传、电脑上传码生成与一次性兑换，合并成功可按参数入库视频并维护系列/单视频商品价格 | R:code:05-server/src/middleware/auth.js,code:05-server/src/services/storage.js,code:05-server/src/config.js,code:05-server/src/routes/courses.js | A:POST /init,POST /chunk,POST /complete,POST /image,POST /ticket,POST /ticket/redeem | S:上传码 6 位一次性，过期或已用返回 2001 且过期落 status=2；同一 IP 10 分钟内最多尝试 10 次；complete 用 status 0→3 原子领取并事务建视频，失败回滚 status 0；同一 uploadId 重复 complete 返回同一 videoId；未传 price 时不覆盖已有商品价格；兑换上传 token 仅接受 role=2 且审核通过的老师
+user.js[EB6S]: F:用户接口路由：查询/修改个人资料、校验手机号并重置验证、分页查询学习历史、学生修改年级并写变更日志 | R:code:05-server/src/middleware/auth.js,code:05-server/src/utils/http.js,code:05-server/src/utils/serialize.js,code:05-server/src/utils/date.js | A:GET /me,PUT /me,GET /learning-history,PUT /grade,normalizePhone | S:手机号允许重复绑定，手动修改后 phone_verified 重置为 0；改年级仅限 role=1 且事务内写 weChat_grade_change_log；无任何可改字段返回 badRequest
+videos.js[EB8M]: F:视频接口路由：列表与详情（含权限装饰和浏览量）、访问判定、模拟支付解锁、上传会话创建视频与商品、教师编辑软删 | R:code:05-server/src/services/access.js,code:05-server/src/services/payments.js,code:05-server/src/utils/serialize.js,code:05-server/src/middleware/auth.js,code:05-server/src/utils/http.js,code:05-server/src/utils/date.js | A:GET /videos,GET /videos/:id,GET /videos/:id/access,POST /videos/:id/unlock,POST /videos,PUT/DELETE /videos/:id | S:解锁接口仅 config.mockPay 开启时可用；创建视频以 FOR UPDATE 锁上传会话并校验未绑定，accessType 2/3 自动建或更新 weChat_product；删除是 status=3 软删；未上架/下架仅作者或管理员可见
+
+===/<repository>/05-server/src/services/===
+access.js[DB7S]: F:视频访问权益服务：判定 VIP 有效期、老师/管理员归属、阅读时长余额、商品购买与权益，生成访问装饰与文案 | R:code:05-server/src/utils/date.js,code:05-server/src/utils/serialize.js,code:05-server/src/routes/videos.js | A:isVip,hasEntitlement,isOwner,getVideoAccess,decorateVideos | S:role=9 管理员或 role=2 审核通过且为视频作者才算 owner；access_type=1 视频非 VIP 需 balance_seconds>0 并标记 timeRequired；type=2/3 按价格 0 或有效 entitlement 放行
+features.js[DC5T]: F:功能开关服务：管理员恒开、读取全局开关与按用户/角色/年级白名单判定功能是否可用，并支持列表与更新开关 | R:code:05-server/src/utils/date.js | A:getFlag,isFeatureEnabled,listFlags,setFlag | S:管理员 role=9 直接返回 true；白名单匹配 scope_type 1 用户 2 角色 3 年级且需未过期；setFlag 未知 key 返回 null
+loginCode.js[KS6T]: F:后台登录验证码算法：按可配置时间槽 HMAC-SHA256 派生 6 位数字码及到期时间，与 07-admin 保持一致 | R:code:05-server/src/config.js,code:07-admin/lib/auth/loginCode.ts | A:stepSeconds,slotOf,computeLoginCode | S:时间槽步长默认 600 秒且不得小于 60；两端算法必须完全一致，需共享同一 LOGIN_CODE_SECRET
+payments.js[DB7T]: F:支付与权益服务：创建订单、标记已支付、开通或续期 VIP、按用户与类型/refId 授予或更新权益记录 | R:code:05-server/src/utils/date.js,code:05-server/src/utils/ids.js,code:05-server/src/routes/videos.js | A:grantEntitlement,activateVip,createOrder,payOrder | S:payOrder 仅将 status=0 订单置 1；VIP 续期以未到期时间为基准加 duration_days 默认 30；权益按 user_id+type+ref_id 唯一，存在则更新
+storage.js[PG5S]: F:媒体存储服务：校验视频/图片扩展名、分片临时目录读写与合并、按月/学科目录落盘并生成相对 URL，清理临时目录 | R:code:05-server/src/utils/date.js,code:05-server/src/utils/ids.js,code:05-server/src/config.js | A:safeExt,mergeChunks,saveImage,listChunks,createTempDir,removeTemp | S:仅允许 mp4/mov/m4v/webm 视频与 jpg/jpeg/png/webp/gif 图片；分片文件名为 6 位序号 .part；视频落盘按学科编码/年月目录
+
+===/<repository>/05-server/src/utils/===
+date.js[CG3T]: F:日期时间工具：格式化当前/日期/月文本、安全解析日期字符串、加减天数及秒数转 mm:ss/HH:mm:ss | R:- | A:nowText,todayText,monthText,toDate,addDays,formatDuration | S:toDate 先将 - 替换为 / 再解析，字符串解析更兼容
+http.js[CG6T]: F:HTTP 响应与错误工具：统一 {code,msg,data} 包装、业务/HTTP 错误类、异步异常捕获与分页参数/结果构造 | R:code:05-server/src/routes/videos.js | A:ApiError,asyncHandler,ok,fail,pageParams,pageResult | S:业务错误默认 HTTP 200 仅 401/403/404 带状态码；pageSize 上限 50 默认 10
+ids.js[CG3T]: F:标识生成工具：随机 UUID、带时间戳与用户 ID 的订单号、6 位邀请码与 6 位数字工单码 | R:code:05-server/src/services/payments.js | A:uuid,orderNo,inviteCode,ticketCode | S:邀请码字符集排除 I/O/0/1，避免混淆
+serialize.js[CG6S]: F:数据库行到 API DTO 序列化：用户/学科/课程/视频/班级/作业/提交字段重命名与数值转换、JSON 数组容错解析 | R:code:05-server/src/routes/user.js,code:05-server/src/routes/videos.js,code:05-server/src/services/access.js | A:toUser,toCourse,toVideo,toClass,toHomework,toSubmission | S:role 映射 admin=9/teacher=2/其余=student；jsonArray 解析失败返回空数组
+
+===/<repository>/06-tools/===
+.gitignore[CG3T]: F:忽略 06-tools 本地敏感与生成文件：微信参数.local.json、公钥文档、*.local.json、日志与环境变量文件 | R:- | A:- | S:-
+README.md[SV6M]: F:一键部署工具总览：主菜单、本地/线上部署升级回滚流程、配置优先级、目录结构、命令行参数与生成物位置 | R:code:06-tools/config/部署配置.json,code:06-tools/core/deploy-config.ps1,code:06-tools/一键部署.bat | A:一键部署.bat,deploy-local.ps1,deploy-online.ps1,pack-only.ps1,config-tool.ps1,SSH密钥配置.bat | S:配置优先级为环境变量>部署配置.local.json>部署配置.json；advanced 为旧工具归档可删除；线上回滚数据库需输入 YES 确认；SQL 写死库名 weChat_edu
+SSH密钥配置.bat[ES3T]: F:SSH 密钥工具批处理入口：转发参数给 ssh-key-setup.ps1，显示成功失败并暂停后返回退出码 | R:code:06-tools/ssh-key-setup.ps1 | A:-TestOnly,-KeyPath,-BootstrapKeyFile | S:-
+config-tool.ps1[OC6M]: F:部署配置工具：查看生效配置摘要、用记事本编辑主配置与本机覆盖文件并校验 JSON、测试 SSH 登录与远程服务器环境（Node/npm/pm2/MySQL/磁盘）。 | R:code:06-tools/config/部署配置.json,code:06-tools/core/deploy-config.ps1 | A:Show-ConfigSummary,Test-SshConnection,Test-RemoteEnvironment,Edit-MainConfig,Edit-LocalConfig,Show-ConfigMenu | S:Action 支持 menu/status/edit/edit-local/test-ssh/check-env；本机覆盖文件不存在时自动创建模板；密钥与 DB 密码仅显示隐藏状态不输出明文；环境变量 WECHAT_EDU_SSH_* 覆盖配置。
+deploy-local.ps1[OV7M]: F:本地一键部署脚本：校验后端与 SQL 目录，停止本地端口旧服务（兼容 node --watch 父进程树），按需安装依赖、执行 03-sql 顶层 SQL、后台启动 node 服务并做健康检查与状态查看。 | R:code:05-server/scripts/db.js,code:06-tools/一键部署.ps1,code:06-tools/一键部署.bat | A:-Action,Invoke-LocalDeploy,Stop-LocalService,Invoke-NpmInstall,Invoke-LocalSql,Start-LocalBackend | S:端口从 05-server/.env 的 PORT 读取（默认 3100）；健康检查要求 code=0 且 data.db=true；SQL 仅执行 03-sql 顶层 *.sql 并调用 scripts/db.js upgrade；服务隐藏窗口后台启动并写 logs/server.pid；npm install 仅在 node_modules 缺失或锁文件更新时执行。
+deploy-online.ps1[OV8L]: F:线上一键部署编排脚本：组合 SQL 打包升级、后端与上传页/H5 打包部署、07-admin 部署、远程重启、状态查询与代码/数据库回滚，并在关键步骤后做公网健康检查。 | R:code:06-tools/core/01-pack-sql.ps1,code:06-tools/core/02-server-sql-upgrade.ps1,code:06-tools/core/01-deploy-backend.ps1,code:06-tools/core/01-deploy-admin.ps1,code:06-tools/core/02-server-deploy.sh,code:06-tools/core/02-server-rollback.sh,code:06-tools/core/deploy-config.ps1 | A:-Action,Invoke-FullDeploy,Invoke-CodeOnly,Invoke-SqlOnly,Invoke-RestartService,Invoke-RollbackRemote | S:full 先在有顶层 .sql 时升级 SQL，再部署代码，并按 admin.includeInCodeDeploy 部署后台；code 同样带后台；rollback 经 SSH 传 DB_PASSWORD 执行远程 rollback.sh；数据库回滚与重启需输入 YES 确认；公网健康检查要求 code=0 且 data.db=true。
+pack-only.ps1[OV5T]: F:只打包脚本：在 03-sql 顶层有 SQL 时调用 SQL 打包，调用后端与后台脚本的 -PackOnly 生成 release/ 下代码与后台包并汇总输出，不上传也不部署。 | R:code:06-tools/core/01-pack-sql.ps1,code:06-tools/core/01-deploy-backend.ps1,code:06-tools/core/01-deploy-admin.ps1,code:06-tools/config/部署配置.json | A:- | S:顶层无 .sql 时跳过 SQL 打包；admin.includeInCodeDeploy=false 或缺少 07-admin 目录时只打后端包；仅传 -PackOnly 不连接服务器；各包取 release 下最新匹配文件展示大小。
+ssh-key-setup.ps1[OS6M]: F:SSH 部署密钥配置工具：生成或复用 RSA 4096 密钥与公钥，导出公钥说明文档、复制到剪贴板、写入本机覆盖配置 keyFile，可选用已有密钥自动安装公钥并验证登录。 | R:code:06-tools/core/deploy-config.ps1,code:06-tools/config/部署配置.json | A:-ConfigPath,-KeyPath,-BootstrapKeyFile,-TestOnly,Write-PublicKeyDoc,Set-LocalKeyFile | S:默认私钥路径 ~/.ssh/wechat_edu_deploy，新密钥为 RSA 4096 且空口令；仅当 keyFile 未指向该私钥且未设 WECHAT_EDU_SSH_KEY 时写 .local.json；-TestOnly 只验证不改配置；验证失败退出码 1 并打印 authorized_keys 追加命令。
+一键部署.bat[EV6T]: F:一键部署 Windows 批处理入口：把 --local/--online/--pack/--config/--ssh/--status/--help 等参数映射为 -Action 调用 一键部署.ps1，输出退出状态并暂停。 | R:code:06-tools/一键部署.ps1 | A:--local,--online,--pack,--config,--ssh,--status | S:仅第一个参数参与匹配且按 /I 忽略大小写；--online-admin 与 --pack-admin 未在此 bat 分支映射，直接调用会进入交互菜单，需改用一键部署.ps1 或 --pack。
+一键部署.ps1[EV6S]: F:一键部署 PowerShell 调度入口：提供主菜单与 help，按 Action 委托本地部署、线上部署、仅打包、配置工具、SSH 密钥配置或后台单独打包脚本并返回退出码。 | R:code:06-tools/deploy-local.ps1,code:06-tools/deploy-online.ps1,code:06-tools/pack-only.ps1,code:06-tools/config-tool.ps1,code:06-tools/ssh-key-setup.ps1,code:06-tools/core/01-deploy-admin.ps1 | A:Show-MainMenu,Show-Help,Run-Child,-Action | S:Action 去前导 '-' 并转小写匹配，空值进入主菜单；支持 local-full/online-full/online-admin/online-admin-status/pack-admin/status 等；status 依次取本地与线上状态并返回最大退出码；未知参数打印帮助并 exit 1。
+
+===/<repository>/06-tools/advanced/===
+00-服务器一键升级.bat[EV3T]: F:服务器一键升级批处理入口：解析 --all/--sql/--backend/--status/--ssh/--security/--help 参数并调用同名 PowerShell 脚本 | R:code:06-tools/advanced/00-服务器一键升级.ps1 | A:--all,--sql,--backend,--status,--ssh,--security | S:-
+00-服务器一键升级.ps1[OV6S]: F:服务器一键升级菜单与分发：串联 SQL 打包/升级、后端部署、状态查询、SSH 配置与安全端口切换菜单 | R:code:06-tools/advanced/02-SQL发版工具/01-pack-sql.ps1,code:06-tools/advanced/02-SQL发版工具/02-server-sql-upgrade.ps1,code:06-tools/advanced/03-后端部署工具/01-deploy-backend.ps1,code:06-tools/advanced/04-安全与端口/01-安全与端口.ps1 | A:all,sql,backend,status,ssh,security | S:Upgrade-Sql 只取 release/sql 最新 zip；all 先 SQL 后后端；ssh 失败仅告警不中断
+
+===/<repository>/06-tools/advanced/01-本地测试工具/===
+README.md[SQ4S]: F:本地测试工具说明：入口与英文别名、菜单动作、test-config 可调参数、注意事项与数据恢复命令 | R:code:06-tools/advanced/01-本地测试工具/test-config.json,code:06-tools/advanced/01-本地测试工具/test-run.ps1 | A:menu,env,db,start,health,test-api | S:本地测试需启用小程序 USE_MOCK=false；start 在 3100 占用时不重复启动；test-api/test-frontend 会写测试数据
+test-config.json[FC4T]: F:本地测试工具配置文件：API 地址端口、MySQL 连接与期望表数/最小行数、后端启动命令、测试步骤与报告路径 | R:code:06-tools/advanced/01-本地测试工具/test-run.ps1,code:06-tools/advanced/01-本地测试工具/test-run.bat | A:projectRoot,api,server,tests,paths,options | S:数据库密码可被 WECHAT_EDU_DB_PASSWORD 覆盖；需与 05-server/.env 的库名账号密码保持一致
+test-run.bat[EQ3T]: F:本地测试工具英文别名批处理：默认 menu 动作并转调 test-run.ps1，菜单模式结束后暂停 | R:code:06-tools/advanced/01-本地测试工具/test-run.ps1 | A:-Action | S:-
+test-run.ps1[TQ6M]: F:本地测试工具主脚本：环境/数据库/端口检查、启停后端、健康检查、驱动后端与小程序接口测试、汇总结果与菜单 | R:code:06-tools/advanced/01-本地测试工具/test-config.json,code:06-tools/advanced/01-本地测试工具/test-run.bat | A:Show-Environment,Show-Database,Start-Server,Stop-Server,Test-ApiHealth,Invoke-All | S:健康检查要求 code=0 且 data.db=true；数据库有表时表数须等于 expectedTables；Stop-Server 优先结束 node --watch 父进程树；start 端口已监听不重启
+本地测试工具.bat[EQ3T]: F:本地测试工具主批处理入口：默认 menu 并调用 test-run.ps1，菜单模式暂停后返回退出码 | R:code:06-tools/advanced/01-本地测试工具/test-run.ps1 | A:-Action | S:-
+
+===/<repository>/06-tools/advanced/02-SQL发版工具/===
+00-SSH密钥配置.bat[ES3T]: F:SQL 发版工具 SSH 密钥配置批处理入口：传参调用 00-ssh-setup.ps1 并暂停显示退出码 | R:code:06-tools/advanced/02-SQL发版工具/00-ssh-setup.ps1 | A:- | S:-
+00-ssh-setup.ps1[OS6S]: F:SSH 部署密钥配置：生成/检查 RSA 4096 密钥、输出公钥文档与剪贴板、写入本机覆盖 keyFile 并验证登录 | R:code:06-tools/advanced/02-SQL发版工具/ssh-config.ps1,code:06-tools/advanced/02-SQL发版工具/02-服务器升级配置.json | A:Write-PublicKeyDoc,Resolve-KeyPath,TestOnly,BootstrapKeyFile | S:默认密钥 ~/.ssh/wechat_edu_deploy；-TestOnly 不生成不修改配置；写入 keyFile 只改 .local.json 不动仓库文件；登录测试需 BatchMode
+01-pack-sql.ps1[OV6S]: F:SQL 发版打包：收集 03-sql 顶层 .sql 按文件名排序编号，生成 manifest.tsv/json 与说明，用 tar 压 zip 并自检 | R:code:06-tools/advanced/02-SQL发版工具/01-打包SQL配置.json,code:06-tools/advanced/02-SQL发版工具/02-server-sql-upgrade.sh | A:ConfigPath,manifest.tsv,manifest.json,README-DEPLOY.txt | S:只打包顶层 *.sql 且按文件名排序，子目录忽略；包内命名为 sql/files/NNN.sql；同时间戳 zip 已存在则失败；不打包演示数据
+01-打包SQL.bat[EV3T]: F:SQL 打包批处理入口：调用 01-pack-sql.ps1，无参数时执行后暂停并返回退出码 | R:code:06-tools/advanced/02-SQL发版工具/01-pack-sql.ps1 | A:- | S:-
+01-打包SQL配置.json[FC3T]: F:SQL 打包配置：SQL 源目录 ../../../03-sql、输出目录 ../../../release/sql 与写入清单的库名 weChat_edu | R:code:06-tools/advanced/02-SQL发版工具/01-pack-sql.ps1 | A:sourceSqlDir,outputDir,dbName | S:dbName 必须与 SQL 内库名一致
+02-server-sql-upgrade.ps1[OV6S]: F:SQL 远程升级本地端：读取 SSH/数据库配置、选择最新包或指定 zip、经 SSH/SCP 上传脚本与包并远程执行或查询状态 | R:code:06-tools/advanced/02-SQL发版工具/ssh-config.ps1,code:06-tools/advanced/02-SQL发版工具/02-server-sql-upgrade.sh,code:06-tools/advanced/02-SQL发版工具/02-服务器升级配置.json | A:PackPath,ConfigPath,Status,DryRun,Invoke-Remote,Send-File | S:密码优先级 WECHAT_EDU_DB_PASSWORD>配置密码>交互输入；SSH 认证失败退出码 255；DryRun 不连接服务器且脱敏 DB_PASSWORD；status 不上传包
+02-server-sql-upgrade.sh[OV7S]: F:服务器 SQL 升级脚本：解压发版包、全库 mysqldump 备份、按 manifest 顺序执行并写 .applied 标记跳过、验证与归档清理 | R:code:06-tools/advanced/02-SQL发版工具/01-pack-sql.ps1,code:06-tools/advanced/02-SQL发版工具/02-server-sql-upgrade.ps1,code:06-tools/advanced/03-后端部署工具/02-server-rollback.sh | A:--status,DB_NAME,MYSQL_BIN,SQL_INBOX,SQL_DONE,RESTART_CMD | S:同文件名+sha256前12位已存在 .applied 则跳过；数据库不存在跳过备份按全新安装；要求 unzip；set -euo pipefail；表数量为 0 报错
+02-升级服务器SQL.bat[EV3T]: F:升级服务器 SQL 批处理入口：映射 --status/--dry-run 为 PowerShell 参数并调用 02-server-sql-upgrade.ps1 | R:code:06-tools/advanced/02-SQL发版工具/02-server-sql-upgrade.ps1 | A:--status,--dry-run | S:-
+02-服务器升级配置.json[FC6T]: F:SQL/后端/安全等脚本共用的 SSH 与数据库配置：服务器地址密钥路径、远程目录、MySQL 账号密码环境变量及重启/保留选项 | R:code:06-tools/advanced/02-SQL发版工具/ssh-config.ps1,code:06-tools/advanced/02-SQL发版工具/02-server-sql-upgrade.ps1,code:06-tools/advanced/03-后端部署工具/01-deploy-backend.ps1 | A:host,keyFile,remoteScript,paths,database,options | S:密码优先级 WECHAT_EDU_DB_PASSWORD>password>交互输入；keyFile 优先级环境变量>*.local.json>本配置；当前配置含明文开发库密码，生产应留空
+README.md[SV6M]: F:SQL 发版工具说明：打包/上传/备份/执行流程、SSH 密钥与动态配置、服务器端步骤、回滚恢复与部署后验证 | R:code:06-tools/advanced/02-SQL发版工具/01-pack-sql.ps1,code:06-tools/advanced/02-SQL发版工具/02-server-sql-upgrade.ps1,code:06-tools/advanced/02-SQL发版工具/配置说明.md | A:01-打包SQL.bat,02-升级服务器SQL.bat,00-SSH密钥配置.bat,--status,--dry-run | S:只处理数据库结构不部署 Node 代码；生产包必须 includeSeed=false；升级脚本不自动回滚；SQL 兼容 MySQL 5.5；测试 27 表/10 学科/12 年级
+ssh-config.ps1[CC6T]: F:SSH/数据库配置动态解析库：合并主配置与 .local.json、应用环境变量覆盖、展开 keyFile 并写入本机覆盖 | R:code:06-tools/advanced/02-SQL发版工具/02-服务器升级配置.json,code:06-tools/advanced/02-SQL发版工具/00-ssh-setup.ps1,code:06-tools/advanced/03-后端部署工具/01-deploy-backend.ps1 | A:Get-WechatEduSshConfig,Get-WechatEduLocalConfigPath,Resolve-WechatEduSshKeyPath,Set-WechatEduLocalKeyFile | S:合并时忽略 _ 开头说明字段；优先级环境变量>*.local.json>主配置；keyFile 支持 ~、%VAR% 和相对脚本目录
+配置说明.md[SC5M]: F:SQL 发版工具字段级配置说明：两个 JSON 的字段含义、SSH 密钥动态配置优先级、服务器目录、数据库密码优先级与常见修改 | R:code:06-tools/advanced/02-SQL发版工具/01-打包SQL配置.json,code:06-tools/advanced/02-SQL发版工具/02-服务器升级配置.json | A:sourceSqlDir,outputDir,keyFile,remoteScript,database,options | S:_ 开头字段脚本忽略；当前服务器禁用密码登录必须使用公钥；生产建议 password 留空用 WECHAT_EDU_DB_PASSWORD
+
+===/<repository>/06-tools/advanced/03-后端部署工具/===
+01-deploy-backend.ps1[OV7M]: F:后端本地上传部署端：打包 05-server/上传页/H5 为旧目录名 tar.gz，校验条目，上传并通过 SSH 远程执行部署或查询状态 | R:code:06-tools/advanced/03-后端部署工具/01-后端部署配置.json,code:06-tools/advanced/03-后端部署工具/02-server-deploy.sh,code:06-tools/advanced/02-SQL发版工具/ssh-config.ps1 | A:PackOnly,DryRun,Status,Invoke-Remote,Send-File,Get-WechatEduSshConfig | S:包内映射为 03-server/04-web-upload/06-web-h5 且禁止含 node_modules 与 .env；保留服务器 .env；环境变量注入 APP/PORT/DB 等并执行远程脚本；DB_PASSWORD 脱敏
+01-上传后端.bat[EV3T]: F:上传后端批处理入口：映射 --status/--dry-run 并调用 01-deploy-backend.ps1 | R:code:06-tools/advanced/03-后端部署工具/01-deploy-backend.ps1 | A:--status,--dry-run | S:-
+01-后端部署配置.json[FC5T]: F:后端部署配置：复用 SQL 工具 SSH 配置、项目与打包输出路径、服务器目录、媒体与公开地址、PM2 应用及认证支付开关 | R:code:06-tools/advanced/03-后端部署工具/01-deploy-backend.ps1,code:06-tools/advanced/02-SQL发版工具/02-服务器升级配置.json | A:sshConfig,remoteBase,app,paths,mediaRoot,options | S:测试默认 AUTH_MODE=mock/AUTO_APPROVE_TEACHER=true/MOCK_PAY=true，公网开放 3100 有 dev-login 风险，正式上线须改 wx
+02-server-deploy.sh[OV8M]: F:服务器后端部署脚本：解压校验、备份旧代码、停旧 PM2/端口进程、覆盖三目录、保留或生成 .env、安装依赖启动并健康检查 | R:code:06-tools/advanced/03-后端部署工具/01-deploy-backend.ps1,code:06-tools/advanced/03-后端部署工具/02-server-rollback.sh,code:06-tools/advanced/04-安全与端口/02-server-security.sh | A:--status,--restart,stop_old_service,show_status | S:包须含 03-server/src/server.js 与两个 index.html；部署保留 .env 且缺失 LOGIN_CODE_SECRET 时自动补写；首次生成 .env 随机 JWT_SECRET 与 LOGIN_CODE_SECRET 且 chmod 600；备份排除 node_modules/storage/logs/.env；健康检查要求 db:true 最多 15 次；保留 keepBackups 备份
+02-server-rollback.sh[OR7S]: F:服务器回滚脚本：列出代码/数据库备份，按近一次或指定备份还原代码（先备份当前）或还原数据库（先转储当前库），重启并健康检查 | R:code:06-tools/advanced/03-后端部署工具/02-server-deploy.sh,code:06-tools/advanced/03-后端部署工具/01-deploy-backend.ps1 | A:--list,--code,--db,stop_old_service,start_and_check,list_backups | S:--db 默认排除 pre-rollback 备份并先 mysqldump 当前库；--code 先打 pre-rollback 备份且排除 node_modules/storage/logs/.env；回滚后健康检查 db:true
+README.md[SV5S]: F:后端部署工具说明：上传内容与排除项、前置条件、使用参数、部署九步流程、服务器目录、配置字段、首次 .env 与演示数据 | R:code:06-tools/advanced/03-后端部署工具/01-deploy-backend.ps1,code:06-tools/advanced/03-后端部署工具/01-后端部署配置.json | A:01-上传后端.bat,--dry-run,--status | S:不上传 node_modules/storage/logs/.env；正式前改 wx 并配 WX_APPID/WX_APP_SECRET/ADMIN_OPENIDS；生产勿执行 demo:data
+
+===/<repository>/06-tools/advanced/04-安全与端口/===
+.gitignore[CG3T]: F:忽略安全端口工具生成的含密钥本地文件 微信参数.local.json | R:code:06-tools/advanced/04-安全与端口/微信参数.example.json | A:- | S:-
+01-安全与端口.bat[ES3T]: F:安全与端口批处理入口：解析 --status/--on/--off/--test/--secure/--set-wx/--set-wx-only 并调用 PowerShell | R:code:06-tools/advanced/04-安全与端口/01-安全与端口.ps1 | A:--status,--on,--off,--test,--secure,--set-wx | S:-
+01-安全与端口.ps1[OS6S]: F:安全模式/测试端口控制端：读写本地微信参数、上传服务器控制脚本，经 SSH 远程切换 mock/wx、测试端口开关与健康检查 | R:code:06-tools/advanced/04-安全与端口/01-安全配置.json,code:06-tools/advanced/04-安全与端口/02-server-security.sh,code:06-tools/advanced/02-SQL发版工具/ssh-config.ps1 | A:status,port-on,port-off,test-mode,secure-mode,set-wx-only | S:set-wx/set-wx-only 优先读 微信参数.local.json，缺失时交互输入且 Secret 不回显；DryRun 脱敏 WX_APP_SECRET
+01-安全配置.json[FC4T]: F:安全与端口工具配置：复用 SQL 工具 SSH 配置、服务器目录与 PM2 应用/端口、远程控制脚本路径及健康检查重试次数 | R:code:06-tools/advanced/04-安全与端口/02-server-security.sh,code:06-tools/advanced/04-安全与端口/01-安全与端口.ps1 | A:sshConfig,remoteBase,serverDir,appName,port,remoteScript | S:remoteScript 每次自动上传覆盖；端口同时作为后端与测试端口
+02-server-security.sh[OS8S]: F:服务器安全控制脚本：备份并改写 03-server/.env 的认证/审核/支付/微信参数，启停或重启 PM2 后端并做健康检查 | R:code:06-tools/advanced/04-安全与端口/01-安全与端口.ps1,code:06-tools/advanced/03-后端部署工具/02-server-deploy.sh,code:06-tools/advanced/03-后端部署工具/01-后端部署配置.json | A:status,port-on,port-off,test-mode,secure-mode,set-wx/set-wx-only | S:找不到 .env 或 pm2 直接失败；改 .env 前先备份 .env.bak-时间戳并 chmod 600；secure-mode/set-wx 缺 WX_APPID/WX_APP_SECRET 拒绝执行；test-mode 写 AUTH_MODE=mock/AUTO_APPROVE_TEACHER=true/MOCK_PAY=true；set-wx-only 不改 AUTH_MODE；每次重启后检查 /api/health 的 db:true
+README.md[SS5M]: F:安全与端口工具说明：菜单与参数、服务器 .env 字段、微信 AppID/AppSecret/管理员 openid 获取与填写、测试端口与认证模式建议 | R:code:06-tools/advanced/04-安全与端口/01-安全与端口.ps1,code:06-tools/advanced/04-安全与端口/02-server-security.sh | A:01-安全与端口.bat,--set-wx,--secure,--test | S:切安全模式前必须先配置 WX_APPID/WX_APP_SECRET；ADMIN_OPENIDS 为小程序 openid 非微信号；AppSecret 只放服务器 .env；mock 暴露 dev-login 有冒充管理员风险
+微信参数.example.json[FC3T]: F:微信参数本地模板：小程序 AppID、空 AppSecret 与管理员 openid 逗号分隔字段，复制为 微信参数.local.json 使用 | R:code:06-tools/advanced/04-安全与端口/01-安全与端口.ps1 | A:wxAppId,wxAppSecret,adminOpenids | S:含 AppSecret 的 .local.json 禁止提交
+
+===/<repository>/06-tools/advanced/05-H5网页部署/===
+01-deploy-web.ps1[OV6S]: F:H5 网页版部署：校验四个本地文件，SSH 创建 06-web-h5 目录、SCP 上传、MD5 比对校验并检查线上 URL 与健康接口 | R:code:06-tools/advanced/05-H5网页部署/01-上传网页版.bat,code:06-tools/advanced/02-SQL发版工具/02-服务器升级配置.json | A:DryRun,Resolve-WechatEduSshKeyPath,Get-WechatEduSshConfig | S:固定上传 index.html/app.js/style.css/README.md 且文件必须齐；远程目录写死 06-web-h5；比对 MD5 不一致失败；检查三个站点资源与 /api/health
+01-上传网页版.bat[EV3T]: F:H5 网页版上传批处理入口：映射 --dry-run 并调用 01-deploy-web.ps1，暂停后返回退出码 | R:code:06-tools/advanced/05-H5网页部署/01-deploy-web.ps1 | A:--dry-run | S:-
+README.md[SV4T]: F:H5 网页部署工具说明：上传 02-web/h5 到服务器 06-web-h5 的流程、MD5 校验、四项线上检查与 Nginx 注意事项 | R:code:06-tools/advanced/05-H5网页部署/01-deploy-web.ps1,code:06-tools/advanced/05-H5网页部署/01-上传网页版.bat | A:01-上传网页版.bat,--dry-run | S:不重启 Nginx 或后端；改 Nginx 后需另执行 nginx -t 与 reload；本地 file:// 不能请求 /api
+
+===/<repository>/06-tools/advanced/06-后台管理部署/===
+01-deploy-admin.ps1[OV7M]: F:本地后台部署脚本：打包 07-admin 源码为 tar.gz，上传服务器端脚本与部署包并通过 SSH 触发远程构建、PM2 启动与健康检查，支持状态查询、重启、预演与仅打包。 | R:code:06-tools/advanced/06-后台管理部署/01-后台部署配置.json,code:06-tools/advanced/06-后台管理部署/02-server-admin-deploy.sh,code:06-tools/advanced/02-SQL发版工具/ssh-config.ps1 | A:-Status,-Restart,-DryRun,-PackOnly,Build-EnvText,Send-File | S:打包排除 node_modules/.next/.env.local/logs/release/.git 与 *.log，并校验包内含 package.json、next.config.ts、start-standalone.sh 且不含 node_modules 与 .env.local；PackOnly 跳过 ssh/scp 检查；remoteScript 必须为服务器绝对路径。
+01-后台部署配置.json[FV6T]: F:后台管理系统(07-admin)部署配置：声明复用的 SSH/后端配置、本地与服务器目录、上传备份归档路径、PM2 应用端口与公网地址及随代码部署开关。 | R:code:06-tools/advanced/06-后台管理部署/01-deploy-admin.ps1,code:06-tools/advanced/06-后台管理部署/02-server-admin-deploy.sh,code:06-tools/advanced/02-SQL发版工具/02-服务器升级配置.json | A:- | S:includeInCodeDeploy 控制线上代码部署是否自动携带后台部署；PM2 名 wechat-edu-admin、端口 3200、后端 127.0.0.1:3100；keepBackups 默认 5。
+01-部署后台管理系统.bat[EV3T]: F:Windows 批处理入口：切换 UTF-8 代码页后调用同目录 01-deploy-admin.ps1 并透传全部参数，结束后暂停。 | R:code:06-tools/advanced/06-后台管理部署/01-deploy-admin.ps1 | A:- | S:-
+02-server-admin-deploy.sh[OV8M]: F:服务器端后台部署脚本：解压校验 07-admin 包，备份旧代码、停止旧服务、覆盖代码、从后端 .env 生成 .env.local，安装依赖并 next build，再以 PM2 启动并做本地与公网健康检查。 | R:code:06-tools/advanced/06-后台管理部署/01-deploy-admin.ps1 | A:--status,--restart,ensure_backend_env,write_admin_env,start_admin_pm2,check_public_url | S:后端 .env 缺 JWT_SECRET/LOGIN_CODE_SECRET 时自动补写并重启 wechat-edu-api；07-admin/.env.local 读取后端 DB 与密钥且权限 600；本地健康检查要求 /admin/login 返回 200/307/308；构建后须复制 .next/static 与 public 到 .next/standalone；需 Node 20+。
+README.md[SV5S]: F:后台管理系统(07-admin)部署工具说明：先决条件、bat 用法与一键部署参数、打包上传与服务器端构建流程、目录结构、Nginx 反代、环境变量与配置字段。 | R:code:06-tools/advanced/06-后台管理部署/01-deploy-admin.ps1,code:06-tools/advanced/06-后台管理部署/01-后台部署配置.json,code:06-tools/advanced/06-后台管理部署/02-server-admin-deploy.sh | A:- | S:部署前需存在 03-server/.env、已执行 edu-04 后台登录 SQL 且服务器有 Node.js 20+；未配置 Nginx /admin/ 反代时脚本会打印配置片段；部署完成打印后台/登录/健康检查地址。
+
+===/<repository>/06-tools/config/===
+部署配置.json[FC6T]: F:一键部署唯一主配置：声明服务器 SSH 与远程目录、数据库连接、对外域名、后端与后台 PM2 及端口参数、SQL 保留包数。 | R:code:06-tools/core/deploy-config.ps1,code:06-tools/config-tool.ps1 | A:- | S:server.keyFile 优先级为环境变量 WECHAT_EDU_SSH_KEY > 部署配置.local.json > 本文件；数据库密码可留空改用 WECHAT_EDU_DB_PASSWORD 或 local 文件；remoteBase 派生各目录。
+
+===/<repository>/06-tools/core/===
+01-deploy-admin.ps1[OV7M]: F:核心后台部署脚本：基于统一配置打包 07-admin，计算源码哈希随环境传给服务器端脚本，完成上传、远程部署、状态查询、重启、预演与仅打包。 | R:code:06-tools/core/02-server-admin-deploy.sh,code:06-tools/config/部署配置.json,code:06-tools/core/deploy-config.ps1 | A:-Status,-Restart,-DryRun,-PackOnly,-Force,Get-AdminSourceHash | S:Get-AdminSourceHash 排除 node_modules/.next/logs/release/.git、.env.local 与 *.log 并以排序文件清单算 16 位哈希；-Force 置 FORCE_REBUILD=1；环境变量含 SOURCE_HASH 与 FORCE_REBUILD。
+01-deploy-backend.ps1[OV7M]: F:后端线上部署脚本：打包 05-server、电脑上传页与网页版 H5 为 tar.gz，上传并调用服务器端脚本安装依赖、重启服务与健康检查，支持状态查询、预演和仅打包。 | R:code:06-tools/core/02-server-deploy.sh,code:06-tools/config/部署配置.json,code:06-tools/core/deploy-config.ps1 | A:-Status,-DryRun,-PackOnly,Invoke-Remote,Send-File | S:本地目录 05-server/02-web/upload/02-web/h5 打包时映射为服务器旧名 03-server/04-web-upload/06-web-h5；包必须含三入口且不含 node_modules 与 .env；密码缺失时以 -AsSecureString 提示；DryRun 脱敏 DB_PASSWORD。
+01-pack-sql.ps1[OV6S]: F:SQL 发版打包脚本：收集 03-sql 顶层 .sql 按文件名编号复制到 sql/files，生成 manifest.tsv、manifest.json 与 README-DEPLOY.txt 并压缩为 release/sql 下 zip 后自检。 | R:code:06-tools/core/02-server-sql-upgrade.sh,code:06-tools/config/部署配置.json | A:-ConfigPath,Write-Step,Write-Info,Write-Ok | S:仅收集顶层 .sql 忽略子目录；目标 zip 已存在即失败；manifest.tsv 为 包内路径/原文件名/sha256前12位；自检要求含 manifest.tsv 与 sql/files/001.sql。
+02-server-admin-deploy.sh[OV8M]: F:服务器端后台部署脚本（增量复用版）：支持源码哈希跳过、备份与覆盖代码并保留依赖与构建缓存、按 lock 哈希复用 node_modules、next build、PM2 启动重启及本地/公网健康检查。 | R:code:06-tools/core/01-deploy-admin.ps1,code:06-tools/advanced/06-后台管理部署/02-server-admin-deploy.sh | A:--status,--restart,ensure_backend_env,write_admin_env,start_admin_pm2,check_public_url | S:.deploy-hash 等于 SOURCE_HASH 且 /admin/login 返回 200/307/308 时跳过安装构建重启；覆盖时保留 node_modules/.next/.env.local/logs；按 package-lock sha256 复用 node_modules；成功后写 .deploy-hash；缺失密钥会补写后端 .env 并重启后端。
+02-server-deploy.sh[OV8M]: F:服务器端后端部署脚本：解压校验含后端/上传页/H5 的部署包，备份旧代码、停止旧服务、覆盖代码并生成或保留 .env，安装生产依赖、PM2/nohup 启动并校验健康。 | R:code:06-tools/core/01-deploy-backend.ps1,code:06-tools/core/02-server-rollback.sh | A:--status,--restart,stop_old_service,show_status | S:首次无 .env 时由环境参数生成并 chmod 600，已有 .env 仅补 LOGIN_CODE_SECRET；备份排除 node_modules/storage/logs/.env；健康检查要求 /api/health 响应含 "db":true；成功归档到 backend-done 并保留 KEEP_BACKUPS 个备份。
+02-server-rollback.sh[OR7S]: F:服务器端回滚脚本：列出可用代码与数据库备份，按最近或指定备份还原后端/上传页/H5 或数据库，回滚前先生成当前状态安全备份并做健康检查。 | R:code:06-tools/core/02-server-deploy.sh,code:06-tools/deploy-online.ps1 | A:--list,--code,--db,list_backups,start_and_check,stop_old_service | S:回滚前先备份当前代码为 pre-rollback-*.tar.gz 或数据库为 *-pre-rollback-*.sql；--db 默认取非 pre-rollback 的最新 DB_NAME-*.sql；--code 回滚后重启并校验 /api/health 含 "db":true，失败退出。
+02-server-sql-upgrade.ps1[OV6S]: F:SQL 线上升级本地脚本：创建远程目录并上传服务器端 SQL 升级脚本，上传最新或指定 SQL 包到 sql-inbox，通过 SSH 带数据库与保留参数执行远程升级或状态查询。 | R:code:06-tools/core/02-server-sql-upgrade.sh,code:06-tools/core/01-pack-sql.ps1,code:06-tools/config/部署配置.json | A:-PackPath,-ConfigPath,-Status,-DryRun,Invoke-Remote,Send-File | S:未指定 PackPath 时取 release/sql 最新 wechat-edu-sql-*.zip；db.passwordEnv 环境变量优先于配置密码；DryRun 脱敏 DB_PASSWORD；支持 --status 与 --dry-run 位置参数。
+02-server-sql-upgrade.sh[OV7S]: F:服务器端 SQL 升级脚本：解压含 manifest.tsv 的 SQL 包，数据库存在时先 mysqldump 全库备份，按清单顺序执行未执行的 SQL 并打标记，最后验证表与数据量、归档并可选执行重启命令。 | R:code:06-tools/core/01-pack-sql.ps1,code:06-tools/core/02-server-sql-upgrade.ps1 | A:--status,show_status,mysql_query | S:以 sql-done/<原文件名>.<sha256前12位>.applied 标记跳过已执行 SQL；数据库存在时先 mysqldump 备份到 sql-backup；缺 unzip 或 manifest.tsv 报错退出；日志写 sql-backup/sql-upgrade-*.log；完成后归档 sql-done。
+deploy-config.ps1[CC6T]: F:部署配置加载库：合并主配置与本机 .local.json 覆盖，应用 WECHAT_EDU_SSH_* 环境变量覆盖，展开并解析 SSH 私钥路径、读取数据库密码并生成密钥提示。 | R:code:06-tools/config/部署配置.json,code:06-tools/config-tool.ps1 | A:Get-WechatEduDeployConfig,Resolve-WechatEduSshKeyPath,Get-WechatEduDbPassword,Get-WechatEduSshKeyHint,Merge-WechatEduConfigNode | S:配置优先级 环境变量 > 部署配置.local.json > 部署配置.json；合并跳过以 _ 开头的说明字段；环境变量只覆盖非空值；keyFile 支持 ~ 与 %环境变量% 展开；相对路径基于配置目录解析。
+
+===/<repository>/07-admin/===
+README.md[SU5S]: F:后台管理系统说明：功能清单、角色与模式、登录验证码算法、环境变量、本地开发与 standalone 构建、数据库升级、Nginx /admin/ 反代配置、测试命令与目录结构。 | R:code:07-admin/app/api/auth/login/route.ts,code:07-admin/app/api/backend/[...path]/route.ts,code:07-admin/app/layout.tsx,code:03-sql/edu-04-升级-20261216-后台管理系统登录.sql | A:- | S:登录验证码与 05-server/src/services/loginCode.js 一致：slot=floor(unixSeconds/LOGIN_CODE_STEP_SECONDS)，HMAC_SHA256(LOGIN_CODE_SECRET, userId:slot) 前 4 字节 % 1000000；phone 不唯一由验证码反查账号；项目约定不自动启停 Next 服务。
+next-env.d.ts[FC1T]: F:Next.js 自动生成的类型声明引用，加载 next 类型与 .next 路由及根参数类型 | R:- | A:- | S:文件由 Next.js 生成不可手动编辑
+next.config.ts[FC7T]: F:Next.js 构建配置：basePath /admin、standalone 输出、外部化 mysql2 及开发来源白名单 | R:code:07-admin/package.json,code:07-admin/proxy.ts | A:nextConfig | S:basePath 固定 /admin，output 为 standalone，mysql2 列在 serverExternalPackages；开发允许 localhost、127.0.0.1、192.168.31.*、172.20.10.* 来源
+package.json[FV6T]: F:后台系统包清单：Next 16、React 19、MUI、mysql2 依赖与 dev/build/start 脚本 | R:code:07-admin/next.config.ts,code:07-admin/start-standalone.sh | A:dev,build,start | S:dev 与 build 显式加 --webpack，dev 与 start 端口固定 3200；包名 wechat-edu-admin 且 private
+proxy.ts[EI7T]: F:Next.js 16 中间件：仅按会话 Cookie 存在性做乐观鉴权，未登录页面重定向登录、API 返回 401 | R:code:07-admin/lib/auth/guard.ts,code:07-admin/next.config.ts | A:proxy,config | S:只检查 Cookie 是否存在而不校验会话真实性；_next、__next、静态资源、/login、/403、/api/auth/login 放行；重定向只填应用内路径，由 Next 补 /admin 前缀
+start-standalone.sh[OV5T]: F:Next.js standalone 启动脚本：校验构建产物、设置端口与环境后加载 .env.local 启动 server.js | R:code:07-admin/next.config.ts,code:07-admin/package.json | A:- | S:由 PM2 以 bash 调用或手动执行；缺少 .next/standalone/server.js 直接退出；默认 PORT=3200、HOSTNAME=127.0.0.1、NODE_ENV=production；优先用 node --env-file 读取 .env.local
+tsconfig.json[FC5T]: F:后台 TypeScript 编译配置：strict、bundler 解析、@/* 路径别名、Next 插件与增量构建 | R:code:07-admin/package.json,code:07-admin/next-env.d.ts | A:- | S:-
+tsconfig.tsbuildinfo[FV2T]: F:TypeScript 增量编译状态缓存，记录编译文件与依赖信息供后续构建复用 | R:code:07-admin/tsconfig.json | A:- | S:由 tsc 增量构建自动生成，不应手工编辑
+
+===/<repository>/07-admin/app/403/===
+page.tsx[AU3T]: F:403 无权限静态页面：提示当前账号或视图模式无权访问，并提供返回 /admin/ 首页按钮。 | R:code:07-admin/app/globals.css | A:ForbiddenPage | S:-
+
+===/<repository>/07-admin/app/api/auth/login/===
+route.ts[MS8S]: F:后台登录接口：按 IP 限流与账号失败锁定，校验手机号或用户名及 6 位 HMAC 验证码，匹配唯一启用账号后创建会话、写登录日志并设置 HttpOnly 会话 Cookie。 | R:code:07-admin/app/api/auth/logout/route.ts,code:07-admin/app/api/auth/me/route.ts,code:07-admin/app/login/page.tsx,code:07-admin/lib/auth/loginCode.ts,code:07-admin/lib/auth/session.ts,code:03-sql/edu-04-升级-20261216-后台管理系统登录.sql | A:POST,normalizePhone,checkIpRate,isAccountLocked,logLogin | S:同 IP 每分钟最多 10 次失败窗口；同账号 15 分钟内最近 5 次均失败返回 423 锁定；手机号匹配多个账号返回 409；验证码经 timingSafeEqualCode 与 computeLoginCode 比对；请求固定延迟 300ms；成功写 weChat_admin_login_log 并设 sameSite=lax Cookie。
+
+===/<repository>/07-admin/app/api/auth/logout/===
+route.ts[MS5T]: F:后台登出接口：读取会话 Cookie 调用 revokeToken 以 LOGOUT 原因吊销并清除同名 Cookie。 | R:code:07-admin/app/api/auth/login/route.ts,code:07-admin/app/api/auth/me/route.ts,code:07-admin/lib/auth/session.ts | A:POST | S:始终清空会话 Cookie（maxAge=0）；吊销失败被忽略并仍返回 ok。
+
+===/<repository>/07-admin/app/api/auth/me/===
+route.ts[MS4T]: F:当前登录用户接口：通过 requireApiAuth 校验会话，未通过直接返回其响应，否则以 no-store 返回当前用户信息。 | R:code:07-admin/lib/auth/guard.ts,code:07-admin/app/api/auth/login/route.ts,code:07-admin/app/api/auth/logout/route.ts | A:GET,requireApiAuth | S:响应头固定 Cache-Control:no-store。
+
+===/<repository>/07-admin/app/api/backend/[...path]/===
+route.ts[IN8T]: F:后台 BFF 代理路由：校验登录后把 /api/backend/** 转发到 Express 后端，使用 JWT_SECRET 签发 5 分钟 scope=app 短时令牌，透传方法/查询/请求体并与源响应头返回。 | R:code:07-admin/lib/auth/guard.ts,code:07-admin/lib/auth/session.ts,code:07-admin/app/api/media/[...path]/route.ts | A:GET,POST,PUT,DELETE,PATCH,proxy | S:每次请求签发 5 分钟 scope=app、uid 为当前用户的 JWT 注入 Authorization；路径逐段 encodeURIComponent 拼接；仅 GET/HEAD 不转发请求体；响应固定 Cache-Control:no-store；后端不可用返回 502 且 code=5020。
+
+===/<repository>/07-admin/app/api/media/[...path]/===
+route.ts[IN5T]: F:媒体代理路由：鉴权后把 /api/media/** 转发到后端 /static/edu/**，透传 Range 请求与内容类型、长度、范围和接受范围响应头，支持 GET/HEAD。 | R:code:07-admin/lib/auth/guard.ts,code:07-admin/app/api/backend/[...path]/route.ts | A:GET,HEAD,media | S:必须登录鉴权；透传 Range 与 content-range/accept-ranges 以支持视频分段播放；上游异常返回 502。
+
+===/<repository>/07-admin/app/classes/[id]/===
+page.tsx[AU6S]: F:班级详情页：加载班级信息、成员列表与班级作业，展示公告与邀请码，老师/管理员归属者可移除成员、归档班级并跳转布置作业。 | R:code:07-admin/app/classes/page.tsx,code:07-admin/app/classes/create/page.tsx,code:07-admin/app/homework/[id]/page.tsx,code:07-admin/lib/client/api.ts | A:ClassDetailPage,load,removeMember,archiveClass | S:canManage 要求 viewRole=teacher、用户 role=9 或 auditStatus=2 且 cls.teacherId 等于当前用户；移除成员 DELETE /classes/{id}/members/{uid}；归档 DELETE /classes/{id} 后跳 /classes。
+
+===/<repository>/07-admin/app/classes/create/===
+page.tsx[AU5T]: F:创建班级页：加载可选年级与各年级学科，非老师模式提示切换，提交名称、年级、学科、简介与公告到 POST /classes 并跳转新班级详情。 | R:code:07-admin/app/classes/page.tsx,code:07-admin/app/classes/join/page.tsx,code:07-admin/lib/client/api.ts | A:CreateClassPage,submit | S:仅 viewRole=teacher 可创建；管理员 role=9 可选 1-12 年级，老师取 /teacher/grades，接口为空时回退 7-9 年级；创建成功跳转 /classes/{id}。
+
+===/<repository>/07-admin/app/classes/join/===
+page.tsx[AU4T]: F:加入班级页：仅学生账号可用，输入并转大写 6 位邀请码，提交 POST /classes/join 后跳转对应班级详情。 | R:code:07-admin/app/classes/page.tsx,code:07-admin/app/classes/[id]/page.tsx,code:07-admin/lib/client/api.ts | A:JoinClassPage,submit | S:仅 role=1 学生可加入；邀请码转大写且长度必须为 6；成功使用返回 classId 跳转 /classes/{classId}。
+
+===/<repository>/07-admin/app/classes/===
+page.tsx[AU5T]: F:班级列表页：按学生/老师/管理员视角展示班级卡片与成员作业统计，提供学生加入班级与老师创建班级入口。 | R:code:07-admin/app/classes/[id]/page.tsx,code:07-admin/app/classes/create/page.tsx,code:07-admin/app/classes/join/page.tsx,code:07-admin/lib/client/api.ts | A:ClassesPage | S:非真实学生视角按 viewRole 过滤：admin 显示全部，teacher 仅保留 teacherId 等于当前用户；加入按钮仅 role=1 且学生模式显示；创建按钮仅 teacher 模式且 role=2 或 9 显示。
+
+===/<repository>/07-admin/app/courses/[id]/===
+page.tsx[AU5T]: F:课程详情页：加载课程信息与视频列表，展示简介、教师、观看次数与访问权限徽章，课程归属老师可进入上传视频与管理视频页。 | R:code:07-admin/app/courses/page.tsx,code:07-admin/lib/client/api.ts | A:CourseDetailPage | S:仅 viewRole=teacher 且 course.teacherId 等于当前用户显示上传视频与管理视频入口；视频访问状态取接口 access.locked 与 access.accessText。
+
+===/<repository>/07-admin/app/courses/===
+page.tsx[AU5T]: F:课程中心页：按年级与学科筛选课程，从接口加载年级列表、该年级学科与课程卡片，筛选状态持久化到 sessionStorage。 | R:code:07-admin/app/courses/[id]/page.tsx,code:07-admin/lib/client/api.ts | A:CoursesPage,changeGrade,changeSubject | S:年级初始化取 user.grade 或 sessionStorage admin_course_grade 或默认 8，不在年级列表则回退 8；切换年级清空学科；选中项写入 sessionStorage。
+
+===/<repository>/07-admin/app/===
+error.tsx[AU3T]: F:根错误边界组件：展示错误信息并提供调用 reset 重试当前页面。 | R:code:07-admin/app/globals.css | A:ErrorPage | S:-
+globals.css[CU5S]: F:后台管理系统全局样式：保留登录页样式；以 .app-shell 作用域定义教育青绿主题、侧栏、顶栏、卡片、表单、表格、弹窗与响应式。 | R:code:07-admin/app/layout.tsx,code:07-admin/app/login/page.tsx,code:07-admin/components/AppShell.tsx | A:- | S:新增视觉规则均限定在 .app-shell 下，/login 与 /403 不套壳因此保持原样；宽度 ≤960px 时侧栏改为抽屉。
+layout.tsx[AU5T]: F:后台根布局：引入全局样式并导出站点元数据，以 AppShell 包裹所有页面作为 Html lang=zh-CN 根结构。 | R:code:07-admin/app/globals.css,code:07-admin/components/AppShell.tsx,code:07-admin/app/login/page.tsx | A:RootLayout | S:-
+loading.tsx[AU2T]: F:路由加载占位组件：显示“加载中…”空状态文本。 | R:code:07-admin/app/globals.css | A:Loading | S:-
+not-found.tsx[EU2T]: F:全局 404 页面，提示页面不存在并链接返回后台首页 | R:- | A:NotFound | S:-
+page.tsx[EU7M]: F:后台首页仪表盘：按学生/老师/管理员视角并发加载数据并展示统计、列表与快捷入口 | R:code:07-admin/lib/client/api.ts,code:07-admin/components/AuthProvider.tsx | A:HomePage | S:学生视角的 /study-plan 与 /time/account 请求失败时降级为默认值，不阻断首页渲染
+
+===/<repository>/07-admin/app/homework/[id]/===
+page.tsx[AU7S]: F:作业详情页：展示作业要求与状态；学生在未批改时提交或重交内容；归属老师在老师模式加载提交列表并逐条打分批语，管理员只读查看。 | R:code:07-admin/app/homework/page.tsx,code:07-admin/app/homework/[id]/submit/page.tsx,code:07-admin/lib/client/api.ts | A:HomeworkDetailPage,load,submitHomework,grade | S:仅 role=1 且学生模式展示提交区，已批改 status=1 后隐藏表单；批改仅 teacher 模式且 hw.canManage；分数必须 0-100；提交固定传 images 空数组；提交走 POST /homework/{id}/submit，批改走 POST /homework/submissions/{sid}/grade。
+
+===/<repository>/07-admin/app/homework/[id]/submit/===
+page.tsx[AU4T]: F:作业提交页：仅学生账号可用，加载作业标题与已有提交内容，提交非空文本到 POST /homework/{id}/submit。 | R:code:07-admin/app/homework/[id]/page.tsx,code:07-admin/lib/client/api.ts | A:HomeworkSubmitPage,load,submit | S:仅 role=1 学生可提交；内容为空时报错拦截；提交固定带 images 空数组，成功后不跳转仅提示。
+
+===/<repository>/07-admin/app/homework/===
+page.tsx[AU5T]: F:作业列表页：按老师/学生/管理员渲染标题与标签页筛选，拉取分页作业并按状态、待批改数与个人提交状态展示徽章。 | R:code:07-admin/app/homework/[id]/page.tsx,code:07-admin/app/homework/[id]/submit/page.tsx,code:07-admin/lib/client/api.ts | A:HomeworkListPage | S:老师模式且 role=9 只保留 teacherId 等于本人的作业；老师筛选按 status 与 pendingCount，学生筛选按 myStatus（0 已提交/1 已批改）；固定拉取 page=1&pageSize=100。
+
+===/<repository>/07-admin/app/login/===
+page.tsx[AU6T]: F:后台登录页：输入用户名或手机号与 6 位验证码，调用 authApi /login 登录成功后替换跳转首页，并说明验证码获取方式。 | R:code:07-admin/app/api/auth/login/route.ts,code:07-admin/app/me/login-code/page.tsx,code:07-admin/lib/client/api.ts | A:LoginPage,submit | S:验证码输入实时剔除非数字并限 6 位，提交前校验 ^\d{6}$；登录成功 router.replace('/')；账号支持 u{id} 或已绑定手机号。
+
+===/<repository>/07-admin/app/me/about/===
+page.tsx[AU3T]: F:关于页：说明微课学堂角色与职责、后台架构、统一由 05-server 提供业务服务及登录方式和访问地址。 | R:code:07-admin/app/me/page.tsx | A:AboutPage | S:-
+
+===/<repository>/07-admin/app/me/account/===
+page.tsx[AU5T]: F:账号资料页：展示用户名、昵称、角色与手机号绑定状态，支持提交手机号绑定/更换或留空解绑并刷新登录态。 | R:code:07-admin/app/me/page.tsx,code:07-admin/app/api/auth/me/route.ts,code:07-admin/lib/client/api.ts | A:AccountPage,save | S:手机号留空表示解绑；提交前去除空格/连字符/前导 +86 后校验 ^1[3-9]\d{9}$；保存调用 PUT /user/me 后 await refresh()；用户名不可修改。
+
+===/<repository>/07-admin/app/me/history/===
+page.tsx[AU4T]: F:学习记录页：拉取观看历史并展示课程、老师、观看百分比、进度/时长与已完成徽章，点击跳转视频页。 | R:code:07-admin/app/me/page.tsx,code:07-admin/lib/client/api.ts | A:HistoryPage | S:-
+
+===/<repository>/07-admin/app/me/login-code/===
+page.tsx[AU4T]: F:登录验证码页：请求本人 6 位验证码并显示分组码与剩余时间，每秒倒计时到期自动重新获取，支持复制与手动刷新。 | R:code:07-admin/app/me/page.tsx,code:07-admin/app/api/auth/login/route.ts,code:07-admin/lib/client/api.ts | A:LoginCodePage,load | S:每秒递减 remainingSeconds，剩 1 秒时重新请求 /auth/login-code；复制使用 navigator.clipboard 写入 info.code。
+
+===/<repository>/07-admin/app/me/===
+page.tsx[AU5T]: F:我的首页：展示用户头像首字、角色/年级/模式徽章与阅读时长、学习记录、班级、待批改、待审核等统计卡片，并按视角过滤功能入口。 | R:code:07-admin/app/me/account/page.tsx,code:07-admin/app/me/plan/page.tsx,code:07-admin/app/me/history/page.tsx,code:07-admin/app/me/login-code/page.tsx,code:07-admin/app/me/purchases/page.tsx,code:07-admin/app/me/about/page.tsx | A:MePage | S:入口按 viewRole 过滤：学习计划管理员不可见、VIP 权益与我的已购仅学生可见；余额按 balanceSeconds/60 向下取整显示分钟；统计按模式分别请求 /teacher/stats 或 /admin/stats。
+
+===/<repository>/07-admin/app/me/plan/===
+page.tsx[AU5T]: F:学习计划页：加载已有计划与进度，按年级加载学科，编辑目标分数、目标日期、每日时长与每周视频数并新建或更新保存。 | R:code:07-admin/app/me/page.tsx,code:07-admin/lib/client/api.ts | A:PlanPage,load,save | S:已有 plan.id 时 PUT /study-plan/{id} 否则 POST /study-plan；默认目标 90 分/2027-01-15/60 分钟/每周 5 视频/8 年级；切换年级清空 subjectId 并重拉该年级学科。
+
+===/<repository>/07-admin/app/me/purchases/===
+page.tsx[AU4T]: F:我的已购页：加载权益列表展示名称、类型、开始与到期时间及有效徽章，无权益时显示空状态。 | R:code:07-admin/app/me/page.tsx,code:07-admin/lib/client/api.ts | A:PurchasesPage | S:-
+
+===/<repository>/07-admin/app/me/time/===
+page.tsx[EU6T]: F:阅读时长页：展示余额与流水，加载时长任务并领取奖励 | R:code:07-admin/lib/client/api.ts,code:07-admin/components/AuthProvider.tsx | A:TimePage,claim,load | S:-
+
+===/<repository>/07-admin/app/review/===
+page.tsx[EU5T]: F:老师审核页：按审核状态筛选入驻老师并执行通过或驳回 | R:code:07-admin/lib/client/api.ts,code:07-admin/components/AuthProvider.tsx | A:AdminReviewPage,audit,load | S:仅管理员视角加载列表；驳回必须填写非空原因，状态码 2 通过 3 驳回
+
+===/<repository>/07-admin/app/teacher/homework/[id]/submissions/===
+page.tsx[EU5T]: F:作业批改页：列出指定作业的学生提交并保存分数与评语 | R:code:07-admin/lib/client/api.ts,code:07-admin/components/AuthProvider.tsx | A:SubmissionsPage,grade,load | S:仅老师视角加载；分数须为 0-100 的有限数，评语留空时默认“已批改”，状态 1 表示已批改
+
+===/<repository>/07-admin/app/teacher/homework/edit/===
+page.tsx[EU5T]: F:布置或编辑作业页：支持 classId 预设与 id 参数回填，新建 POST 或修改 PUT 作业 | R:code:07-admin/lib/client/api.ts,code:07-admin/components/AuthProvider.tsx | A:HomeworkEditPage,submit | S:仅老师视角可用；编辑时不提交 classId；新建须先有班级且 status 固定 1，截止时间存为 YYYY-MM-DD HH:mm:ss
+
+===/<repository>/07-admin/app/teacher/upload/===
+page.tsx[EU7M]: F:老师视频上传页：按 2MB 分片上传视频与封面，支持新建课程并生成电脑上传码 | R:code:07-admin/lib/client/api.ts,code:07-admin/components/AuthProvider.tsx | A:TeacherUploadPage,upload,createCourse,createTicket,loadCourses | S:分片固定 2MB，流程为 /upload/init、逐片 /upload/chunk、可选 /upload/image、/upload/complete；权限类型 2/3 才要求价格；/teacher/courses 按当前用户和年级过滤自有课程
+
+===/<repository>/07-admin/app/teacher/videos/===
+page.tsx[EU5T]: F:我的视频页：按全部/已上架/草稿/已下架筛选并切换视频上下架 | R:code:07-admin/lib/client/api.ts,code:07-admin/components/AuthProvider.tsx | A:TeacherVideosPage,toggle,load | S:仅老师视角加载；视频状态 1=已上架 0=草稿 2=已下架，上下架通过 PUT /videos/{id} 提交 status
+
+===/<repository>/07-admin/app/users/===
+page.tsx[EU7S]: F:管理员用户管理页：统计卡片、按关键字与角色/状态/审核/年级筛选分页、详情弹窗及启用禁用 | R:code:07-admin/lib/client/api.ts,code:07-admin/components/AuthProvider.tsx | A:AdminUsersPage,load,search,toggleStatus | S:仅管理员视角加载；角色码 1=学生 2=老师 9=管理员；管理员账号不提供禁用按钮且前端拒绝禁用
+
+===/<repository>/07-admin/app/videos/[id]/===
+page.tsx[EU7S]: F:视频播放页：权限校验后播放，处理阅读时长会话心跳与会话结束、学习进度上报和模拟解锁 | R:code:07-admin/lib/client/api.ts,code:07-admin/components/AuthProvider.tsx | A:VideoPage,onPlay,stopSession,onTimeUpdate,unlock | S:需时长的视频前调 /time/session/start，每 5 秒 heartbeat 扣 5 秒，耗尽立即暂停并结束会话；暂停/卸载调 /time/session/end；进度每 10 秒上报 /learning/record；解锁调 /videos/{id}/unlock
+
+===/<repository>/07-admin/app/vip/===
+page.tsx[EU5T]: F:VIP 权益页：展示 VIP 商品与当前会员状态，模拟下单支付并开通或续费 | R:code:07-admin/lib/client/api.ts,code:07-admin/components/AuthProvider.tsx | A:VipPage,buy,load | S:管理员 role=9 直接提示无需开通；购买先 POST /orders 再按 orderNo 调 POST /orders/{orderNo}/pay，商品取自 /products?type=1
+
+===/<repository>/07-admin/components/===
+AppShell.tsx[AU6S]: F:后台应用外壳：包裹认证上下文，渲染带图标的侧边菜单、用户信息卡、顶栏视角/模式切换、退出登录与移动端抽屉导航，登录/403 页不套壳。 | R:code:07-admin/components/AuthProvider.tsx,code:07-admin/lib/client/api.ts,code:07-admin/app/globals.css | A:AppShell,ShellRoot,ShellLayout,MenuIcon | S:PLAIN 集合内路径直接渲染子元素不套壳；路径判定前剥离 /admin 前缀；index 菜单按活跃路径高亮，移动端抽屉随 pathname 变化或 Esc 关闭；已移除旧 NavBar 残留实现。
+AuthProvider.tsx[AI6T]: F:认证上下文：拉取 /me、按角色归一化视角模式、计算菜单并拦截无权限路由 | R:code:07-admin/lib/auth/modes.ts,code:07-admin/lib/auth/menus.ts,code:07-admin/lib/client/api.ts | A:AuthProvider,useAuth,normalizeMode,canAccessPath | S:模式持久化到 localStorage 键 edu_admin_view_mode；/me 失败时非 /login 与 /403 页面跳回 /login；无权限路径 replace 到 /403；每 60 秒及窗口聚焦或可见时重载会话
+
+===/<repository>/07-admin/lib/auth/===
+guard.ts[CI5T]: F:服务端会话守卫：从 Cookie 读取会话令牌校验身份，并提供统一的 401 与 JSON 错误响应 | R:code:07-admin/lib/auth/session.ts | A:getSessionUser,requireApiAuth,jsonError | S:所有响应设置 Cache-Control: no-store；无会话或校验失败统一返回 401 与中文提示
+loginCode.ts[KI6T]: F:6 位登录验证码算法：按时间槽用 HMAC-SHA256 生成验证码，与 Express 后端保持逐字节一致 | R:code:05-server/src/services/loginCode.js | A:computeLoginCode,slotOf,timingSafeEqualCode | S:必须与 05-server 使用同一 LOGIN_CODE_SECRET 与相同算法；步长取 LOGIN_CODE_STEP_SECONDS 默认 600 且小于 60 回退 600；校验用定时安全比较
+menus.ts[CI6S]: F:按角色与视角模式生成菜单分组，并提供前端路径访问白名单判定 | R:code:07-admin/lib/auth/modes.ts | A:getMenuGroups,canAccessPath,ITEM | S:admin 角色不显示 VIP 与已购菜单；/teacher 前缀仅老师视角且真实角色为老师或管理员可访问，/review 与 /users 仅管理员视角且真实角色为管理员可访问
+modes.ts[CI5T]: F:角色码与展示模式定义：角色映射、可选模式、默认与归一化模式及手机号脱敏 | R:code:07-admin/lib/auth/menus.ts,code:07-admin/components/AuthProvider.tsx | A:roleKeyOf,modeOptions,normalizeMode,viewRoleOf,maskPhone,defaultMode | S:角色码 1=学生 2=老师 9=管理员；老师可选 study 与 work、管理员 study/teacher/manage、学生仅 study；study 模式对非学生映射为学生视角
+session.ts[CI8S]: F:后台会话持久化与校验：令牌哈希存储、创建时踢旧会话、过期空闲与禁用校验及撤销 | R:code:07-admin/lib/auth/guard.ts,code:07-admin/lib/auth/modes.ts,code:07-admin/lib/db.ts | A:validateSessionToken,createSession,revokeToken,hashToken,clientIp,mapUserRow | S:会话存 weChat_admin_session 且仅保存 SHA-256 令牌哈希；同 device_type 登录先撤销旧会话记 KICKED；过期或空闲撤销记 EXPIRED，用户禁用记 ADMIN；空闲默认 2 小时、有效期默认 7 天且夹在 1-30 天；last_seen_at 至多每 60 秒写一次；令牌为 32 字节随机 base64url
+
+===/<repository>/07-admin/lib/client/===
+api.ts[CN6T]: F:后台前端 API 封装：backendApi 与 authApi 请求、媒体 URL 转换及日期/时长/年级格式化 | R:code:07-admin/proxy.ts,code:07-admin/next.config.ts | A:backendApi,authApi,mediaUrl,formatDate,formatSeconds,gradeName | S:请求统一带 /admin 前缀且 credentials 为 include；backendApi 要求响应 code 为 0 才取 data，401 抛未登录错误；/static/edu 媒体路径映射到 /admin/api/media
+
+===/<repository>/07-admin/lib/===
+db.ts[PD5T]: F:MySQL 连接池单例及 query 与 execute 封装，默认连接本机 weChat_edu 库 | R:code:07-admin/lib/auth/session.ts | A:pool,query,execute | S:连接池挂载 globalThis.__eduPool 防止热更新重复建池；默认 utf8mb4、连接数 10、dateStrings=true；query 只用于 SELECT，写操作走 execute
+
+===/<repository>/07-admin/scripts/===
+e2e-test.js[TQ6M]: F:后台 E2E 测试脚本：驱动 3100 后端与 3200 后台，覆盖验证码登录、BFF 权限与退出会话 | R:code:07-admin/lib/auth/loginCode.ts,code:07-admin/proxy.ts,code:07-admin/lib/auth/guard.ts | A:test,devLogin,nextLogin,adminFetch,getCode | S:依赖 3100 后端与 3200 后台已启动；验证码一致性用例从 05-server/.env 读取 LOGIN_CODE_SECRET 并与 Express 返回值比对；默认用户名为 u{id}
+ui-smoke.js[TQ6S]: F:后台 UI 冒烟脚本：用无头 Chrome CDP 登录后台，验证管理员与学生关键页面及权限拦截 | R:code:07-admin/components/AuthProvider.tsx,code:07-admin/lib/auth/menus.ts | A:record,devLoginAndCode,loginViaUi,goto | S:硬编码 Chrome 路径与 CDP 端口 9225，使用临时 userDataDir 并在结束时杀掉 Chrome、删除目录；依赖 3100 与 3200 服务已启动
+
+===/<repository>/07-admin/types/===
+jsonwebtoken.d.ts[FI2T]: F:jsonwebtoken 模块精简类型声明，仅声明默认导出的 sign 与 verify 方法 | R:code:07-admin/package.json | A:sign,verify | S:手写全局模块声明以补足缺少的类型包，仅覆盖 sign/verify 两个方法

@@ -1,0 +1,55 @@
+{
+  "pages": [
+    "pages/launch/launch",
+    "pages/index/index",
+    "pages/course/list",
+    "pages/homework/list",
+    "pages/class/list",
+    "pages/my/index",
+    "pages/register/register",
+    "pages/course/detail",
+    "pages/video/play",
+    "pages/homework/detail",
+    "pages/homework/submit",
+    "pages/class/detail",
+    "pages/class/join",
+    "pages/class/create",
+    "pages/teacher/upload",
+    "pages/teacher/videos",
+    "pages/teacher/homework-edit",
+    "pages/teacher/submissions",
+    "pages/admin/review",
+    "pages/time/time",
+    "pages/plan/plan",
+    "pages/vip/vip",
+    "pages/my/purchases",
+    "pages/my/history",
+    "pages/my/about",
+    "pages/my/login-code",
+    "pages/my/account"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f6f8fb",
+    "backgroundTextStyle": "light",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8799a3",
+    "selectedColor": "#0081ff",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/course/list", "text": "课程" },
+      { "pagePath": "pages/homework/list", "text": "作业" },
+      { "pagePath": "pages/class/list", "text": "班级" },
+      { "pagePath": "pages/my/index", "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}
